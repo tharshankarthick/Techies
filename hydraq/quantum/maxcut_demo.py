@@ -32,6 +32,7 @@ def run_maxcut_qaoa(shots: int, iterations: int, seed: int, on_iteration=None) -
     rng = np.random.default_rng(seed)
     angles = np.array([0.8, 0.35])
     trace = []
+    round_cut_counts = []  # per-round histogram of measured cut sizes, kept for replay
     counts = np.zeros(1 << len(NODES), dtype=int)
     best_cut = -1
     best_index = 0
@@ -46,6 +47,7 @@ def run_maxcut_qaoa(shots: int, iterations: int, seed: int, on_iteration=None) -
         angles = np.mod(angles + a_k * gradient, 2 * np.pi)
         measured = _measure(*angles, shots, rng)
         counts += np.bincount(measured, minlength=len(counts))
+        round_cut_counts.append(np.bincount(_CUTS[measured], minlength=len(EDGES) + 1).tolist())
         best = int(_CUTS[measured].max())
         if best > best_cut:
             best_cut = best
@@ -54,4 +56,4 @@ def run_maxcut_qaoa(shots: int, iterations: int, seed: int, on_iteration=None) -
         if on_iteration:
             on_iteration(step + 1, iterations, trace[-1])
 
-    return {"trace": trace, "counts": counts, "best_index": best_index, "shots": shots * iterations, "angles": angles.tolist()}
+    return {"trace": trace, "counts": counts, "best_index": best_index, "shots": shots * iterations, "angles": angles.tolist(), "round_cut_counts": round_cut_counts}

@@ -1,128 +1,114 @@
-# AquaQ — Quantum-Assisted Water Allocation Under Scarcity
+# HydraQ — Chennai Water Allocation Studio
 
-**Tagline:** Intelligent, Fair and Quantum-Inspired Water Allocation Under Scarcity  
-**Competition:** Quantum Learn-a-thon 2026  
-**Category:** Hybrid quantum-classical optimization for sustainable water resource management  
-**Study Region:** Chennai, Tamil Nadu, India  
+**Simulation-first decision support for allocating scarce water fairly across Chennai, with a classical optimiser and a small, honest quantum (QAOA) experiment.**
 
-> **Critical Scope & Safety Disclaimer:** AquaQ is a simulation and decision-support research prototype. It **never** connects to or controls actual reservoirs, pumps, valves, pipelines, or municipal water infrastructure, and it is **not** an officially endorsed Chennai Metropolitan Water Supply and Sewerage Board (CMWSSB) system.
+**Competition:** Quantum Learn-a-thon 2026 · **Study region:** Chennai, Tamil Nadu, India
 
----
-
-## 1. Overview & Motivation
-
-Chennai faces recurring seasonal water stress where reservoir storage and feeder outflows fluctuate sharply across Poondi, Cholavaram, Puzhal (Red Hills), Kannankottai Thervoy Kandigai, Chembarambakkam, and Veeranam. During scarcity, ad-hoc or purely lowest-cost routing can leave peripheral neighbourhoods critically underserved even when essential household needs could be protected more equitably.
-
-AquaQ addresses six core research questions:
-1. How should limited water be allocated when daily supply falls below demand?
-2. How can essential household needs receive strict priority over non-essential and agricultural demands?
-3. How can allocation avoid concentrating shortages in a small number of neighbourhoods?
-4. How do optimal allocations shift under supply shocks, demand surges, or pipeline disruptions?
-5. How do classical (OR-Tools CP-SAT) and quantum (QUBO + QAOA) optimization compare in solution quality, feasibility rate, runtime, and scalability?
-6. Under what conditions is QAOA promising, and under what conditions does it perform poorly?
+> **Scope & safety disclaimer.** HydraQ is a research prototype. It does **not** connect to, read live telemetry from, or control any reservoir, pump, valve, pipeline or municipal system, and it is **not** an official Chennai Metropolitan Water Supply and Sewerage Board (CMWSSB) or Greater Chennai Corporation (GCC) tool. Quantum results come from a **local CPU simulator**, not quantum hardware, and no quantum advantage is claimed.
 
 ---
 
-## 2. Core Features & Architecture
+## What it does
 
-- **Multi-Source Constrained Network:** Sources, optional intermediate treatment nodes (with strict flow conservation and zero double-counting), urban/agricultural demand zones, directed edges with capacities, costs, and outage toggles.
-- **Essential-Needs-First & Fairness Policies:** 3-stage lexicographic OR-Tools CP-SAT optimization comparing `efficiency_first` vs `fairness_aware` (mean/min/max/range/std essential service ratios + Jain's fairness index).
-- **Validated QUBO & Real Qiskit QAOA:** Bounded binary-power and one-hot encodings, analytically derived penalty bounds, exact $2^n$ enumeration verification, Qiskit `QAOA` execution on `AerSimulator` (`SamplerV2`) / `StatevectorSampler`, independent feasibility auditing of every sampled bitstring, and clearly separated post-hoc repair / classical Simulated Annealing fallback.
-- **Transparent Data Provenance:** Every record is tagged `observed`, `estimated`, or `synthetic`, with explicit unit separation (`mcft` $\rightarrow$ `ML` volume vs `cusecs` $\rightarrow$ `MLD` daily flow) and reservoir water-balance calculations.
-- **8-Section Interactive Streamlit Dashboard (`app.py`)** + **CLI Diagnostic (`diagnose.py`)** + **Reproducible Experiment Runner (`scripts/run_experiments.py`)**.
+HydraQ solves a one-day allocation problem: given the water that is available today (reservoirs, desalination, Veeranam, groundwater, reused TTRO water) and estimated demand by zone and sector, how should it be shared so that hospitals and household minimums are protected first and shortages are spread evenly?
 
-```text
-d:\quantum\
-├── app.py                              # 8-section Streamlit decision-support dashboard
-├── diagnose.py                         # Environment, data, CP-SAT, QUBO & QAOA diagnostic CLI
-├── requirements.txt                    # Pinned compatible dependencies
-├── aquaq/
-│   ├── models.py                       # Domain dataclasses, NetworkX export, DiscretizedScenario
-│   ├── metrics.py                      # Independent constraint verifier & fairness metrics
-│   ├── classical_solver.py             # OR-Tools CP-SAT 3-stage, Simple Greedy, Exhaustive search
-│   ├── qubo_formulation.py             # QUBO builder, derived penalty bounds, 2^n verification
-│   ├── quantum_solver.py               # Qiskit QAOA, circuit diagnostics, SA fallback
-│   ├── experiments.py                  # 10-scenario suite, sensitivity, depth/shot/scaling sweeps
-│   └── data/chennai_data.py            # CMWSSB snapshot loader, water balance, multi-file CSV/JSON I/O
-├── data/
-│   ├── cmwssb_lake_levels_2025_02_18.csv
-│   ├── scenario_template.csv
-│   └── sample/{sources.csv, demand_zones.csv, connections.csv, scenarios.json}
-├── docs/
-│   ├── MATHEMATICAL_MODEL.md
-│   ├── QUBO_AND_QAOA.md
-│   ├── DATA_DICTIONARY.md
-│   ├── EXPERIMENTAL_METHODOLOGY.md
-│   └── ASSUMPTIONS_AND_LIMITATIONS.md
-├── scripts/run_experiments.py          # Reproducible benchmark suite runner -> results/
-├── results/                            # Saved CSV/JSON outputs from executed experiments
-└── tests/                              # Automated pytest suite
-```
+- **Allocation model.** A five-stage lexicographic OR-Tools CP-SAT model (critical minimums → other floors → weighted shortage → equal residential service → cost and reuse). Each stage may only improve its own goal without worsening an earlier one.
+- **Policy baselines.** The same supply divided by a proportional split and by a priority-first greedy rule, for comparison.
+- **Scenario simulation.** One input (reservoir output, desalination output or demand level) is swept over 3–15 frames. **Every frame is a separate, real CP-SAT solve**; playback only moves between frames that are already solved. Frames are not calendar days and no reservoir physics is modelled.
+- **Quantum lab.** A small reserve-dispatch subproblem becomes a QUBO (9 qubits by default) and is solved by exact 2ⁿ enumeration, CP-SAT and two-seed QAOA. A six-node Max-Cut walkthrough shows the classical/quantum loop and replays each recorded round.
+- **ML & GIS atlas.** Reservoir 30-day forecast and ward-reading models trained on the supplied `dataset1/` files, with held-out scores next to simple baselines, and the real KML transmission-line geometry.
 
----
+Fairness is reported with the **Jain index** for residential zones: **1.00 means every zone receives the same share of its household demand**; lower values mean some zones are served less than others.
 
-## 3. Technical Documentation
+## The ten sections
 
-Detailed derivations, assumptions, and schema definitions are documented in `docs/`:
-- [Mathematical Model](file:///d:/quantum/docs/MATHEMATICAL_MODEL.md) — Sets, parameters, decision variables, flow conservation, 3-stage lexicographic CP-SAT formulation, and reservoir water-balance equation.
-- [QUBO and QAOA](file:///d:/quantum/docs/QUBO_AND_QAOA.md) — Binary/one-hot encodings, analytical penalty bounds, Ising conversion, QAOA execution, and raw-vs-repaired honesty policy.
-- [Data Dictionary](file:///d:/quantum/docs/DATA_DICTIONARY.md) — CMWSSB `2025-02-18` observed snapshot fields, unit conversions, and separated sample CSV/JSON schemas.
-- [Experimental Methodology](file:///d:/quantum/docs/EXPERIMENTAL_METHODOLOGY.md) — 10-scenario benchmark suite and fair comparison protocol.
-- [Assumptions and Limitations](file:///d:/quantum/docs/ASSUMPTIONS_AND_LIMITATIONS.md) — Synthetic-data assumptions, QAOA scalability limits, ethical/operational safeguards, and future work.
+| Section | What you can do |
+|---|---|
+| **Overview** | Plain-language summary of the solved day, five KPIs, sector mix (2D) or city network (3D), and a policy benchmark. |
+| **Water situation** | Reservoir timeline with exact daily values, data-status line styles, uncertainty band, capacity line and dated spot checks; or all reservoirs in 3D (date × reservoir × storage). Backtest of the 2026 outlook. |
+| **Allocation model** | Sankey flow diagram, source × zone × flow 3D stems, or the 3D network; the solver's stage-by-stage priorities and binding constraints as tables. |
+| **Spatial network** | Inspectable 3D network, a highlight-a-feeder control, and **real geography**: KML lines with wards coloured by the solved service of their model zone. |
+| **Scenario studio** | Presets, reset, supply/demand sliders, baseline comparison, and the **scenario simulation** player (play, pause, step, reset, speed, timeline scrubber, save runs, overlay a saved run, deltas vs first frame or reported baseline, "what changed" table). |
+| **Policy comparison** | Service, critical coverage, hospitals, residential fairness and worst-served zone for each approach; grouped bars (2D) or sector × policy × service (3D). |
+| **Quantum lab** | Max-Cut hybrid loop with round replay; the exact + CP-SAT + multi-seed QAOA benchmark with stage-by-stage progress and Cancel. |
+| **Compute intelligence** | Measured cold vs cached solve time and which solver handles which job. |
+| **ML & GIS atlas** | Model scores, KML layer controls (pipelines, ward clusters, minimum pipe size, ward search, box/lasso selection), wards in 3D (lon × lat × reading), forecast vs observed, cluster profiles, retraining. |
+| **Data & methods** | Sources, units, data-status definitions, equations and limitations. |
 
----
+A **Presentation tour** (sidebar toggle) walks through seven steps of a demo using the real data and solver.
 
-## 4. Measured Experimental Summary (`results/`)
+Every 3D chart has a 2D alternative on the same page, exact values on hover, and a one-line control hint (drag to rotate, scroll to zoom, double-click to reset).
 
-Executed locally (`seed=42`, `shots=1024`, `p=1..3`, Python 3.14.6, `ortools==9.15.6755`, `qiskit==2.6.3`, `qiskit-aer==0.18.4`):
+## Data and honesty rules
 
-- **10-Scenario Benchmark (`results/scenario_suite_benchmark.csv`):**
-  - Under moderate scarcity (`02_moderate_scarcity`, 40 MLD supply vs 50 MLD essential + 10 MLD other), `OR-Tools CP-SAT` (`fairness_aware`) achieves the same minimum `10.0 MLD` essential deficit as `Simple Greedy Baseline` while raising **Jain's fairness index from `0.6667` to `0.9259`**.
-  - On `10_unavoidable_infeasible_floor`, CP-SAT honestly returns `INFEASIBLE` rather than relaxing hard essential service floors.
-  - Across the 9 feasible scenarios (`7`–`17` qubits), `QAOA (p=1)` finds feasible allocations on all 9 (`21.9%`–`82.5%` feasible probability mass), matching the exact QUBO optimum on 4 scenarios while exhibiting non-zero optimality gaps on harder/deeper-conflict instances (`01`, `04`, `05`, `07`, `09`).
-- **QAOA Depth Sweep (`02_moderate_scarcity`, 16 qubits):** $p=1$ (`24.9%` feasible mass, `0.0` energy gap, `3.35s`), $p=2$ (`31.7%` feasible mass, `0.0` gap, `5.19s`), $p=3$ (`25.3%` feasible mass, `0.1` gap, `6.89s`), vs CP-SAT (`0.0069s`).
-- **Shot-Count Sweep (`256`–`2048` shots, seeds `42, 43, 44`):** Increasing shots reduces energy gap for well-converged seeds (`42, 43` reaching `0.0–0.1` gap at `1024–2048` shots), while seed `44` remains trapped in a local minimum (`34.5–34.6` gap).
-- **Scaling Bottleneck:** Refining `flow_quantum_mld` from `20` $\rightarrow$ `10` $\rightarrow$ `5` $\rightarrow$ `2` $\rightarrow$ `1` MLD expands the QUBO from `5` $\rightarrow$ `16` $\rightarrow$ `26` $\rightarrow$ `36` $\rightarrow$ `46` qubits, while CP-SAT stays under `0.01s`. No quantum advantage is claimed.
+- **Observed, estimated, planned, simulated and synthetic data are labelled separately** throughout the app.
+- Reservoir history in `dataset1/` is **observed** from 2004 to **3 Dec 2020**. Values after that date are **estimates**, and the 2026 line is a **climatology outlook**. None of it is live telemetry.
+- Storage is in **MCFT** (million cubic feet; 1 MCFT ≈ 28.3 million litres). Flows are in **MLD** (million litres per day).
+- Map geometry comes only from the supplied KML files: `dataset1/chennaiwatertransmissionline.kml` (5,700 line segments) and the depot boundary KML (ward centroids). No map tiles are needed, so maps work offline.
+- The ward CSV readings have **no stated unit**; the app says so wherever they appear.
+- Model zones (North, Central, South) are synthetic clusters of GCC zones 1–5, 6–10 and 11–15. The real-geography view assumes CMWSSB areas I–XV follow GCC zone numbers 1–15, and it says so on the page.
+- Planned supply (the +215 MLD external contingency and TTRO expansion) is off by default and labelled *planned* when enabled.
 
----
+## Performance
 
-## 5. Installation & Usage
+Measured on the development machine (Windows, Python 3.14.6, Streamlit 1.68, Plotly 7.2) with the same scripts before and after this upgrade.
+
+| Measurement | Before | After |
+|---|---|---|
+| App import (incl. scikit-learn, Qiskit) | 3.43 s | 1.77 s (Qiskit and scikit-learn load only on the pages that use them) |
+| First script run (AppTest, cold) | 4.07 s | 1.82–1.99 s |
+| Water situation chart payload | 2,390 KB | 807 KB (one view sent at a time; 3D history at weekly samples) |
+| ML & GIS atlas chart payload | 1,546 KB | 638 KB (one hover point per KML segment instead of per vertex) |
+| Overview `main()` warm rerun (bare mode) | 0.043 s | 0.004 s (solved figures cached by solver inputs) |
+| CP-SAT allocation solve | 0.06–0.08 s | unchanged (model not modified) |
+| QAOA trial, 9 qubits, 512 shots | 0.4–0.7 s | unchanged |
+| Simulation, 7 frames | — | ≈ 0.9–1.0 s first time; repeated frames come from the solve cache |
+
+Full AppTest page reruns measured 0.30–0.54 s after the change (0.19–0.35 s before). That harness time is dominated by re-executing a larger `app.py` module and AppTest overhead, not by the app's own work, which the bare-mode figure above isolates.
+
+The QUBO benchmark now runs in a **separate worker process**. On Python 3.14 the Qiskit statevector path occasionally faulted natively inside its helper threads, which previously took the whole server down; it is now reported as a failed run and the app keeps working.
+
+## Install and run
 
 ```powershell
-# 1. Create and activate virtual environment (recommended)
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 2. Verify classical, quantum, and data environment
-python diagnose.py
+# Tests (50 tests: models, simulation, charts, app smoke tests)
+python -m pytest -q
 
-# 3. Run automated test suite
-pytest -v
-
-# 4. Run reproducible experiments (writes to results/)
-python scripts/run_experiments.py
-
-# 5. Launch interactive 8-section Streamlit dashboard
-streamlit run app.py
+# Launch the app
+python -m streamlit run app.py
 ```
 
-### Running Classical Optimizer Independently
-```python
-from aquaq.data import get_builtin_scenarios
-from aquaq.classical_solver import solve_classical_cpsat
+## Project layout
 
-sc = get_builtin_scenarios()["chennai_small_demo"]
-res = solve_classical_cpsat(sc)
-print(res.status, res.fairness_metrics)
+```text
+app.py                         Streamlit app: ten sections, simulation player, benchmark orchestration
+hydraq/
+  data_pipeline/               Loader and validation for data/hydraq/*.csv
+  models/                      Network model, scenario engine, CP-SAT allocation, policy baselines, fairness
+  simulation.py                Deterministic scenario sweeps; snapshot, trajectory and diff helpers
+  quantum/                     Subproblem, QUBO builder, exact/CP-SAT solvers, QAOA, Max-Cut demo,
+                               benchmark.py (runs in a worker process)
+  ml/                          dataset1 loaders (CSV, KML) and model training
+  ui_charts.py                 Plotly figures (2D and 3D), shared palette
+  ui_components.py             Theme CSS, KPI cards, badges, tables
+data/hydraq/                   Sources, zones, links, sector demand, observations, source register
+dataset1/                      Supplied reservoir, rainfall, ward and KML files
+results/ml_training/           Saved model evaluations used by the atlas
+tests/                         pytest suite
+aquaq/, docs/                  Earlier AquaQ prototype and its documentation (kept for reference)
 ```
 
-### Running Quantum QAOA Simulation Independently
-```python
-from aquaq.data import get_builtin_scenarios
-from aquaq.quantum_solver import solve_quantum_qaoa
+## Limitations
 
-sc = get_builtin_scenarios()["chennai_small_demo"]
-qres = solve_quantum_qaoa(sc, reps=1, shots=1024, seed=42)
-print(qres.status, qres.stage_details["feasible_sample_fraction"], qres.zone_delivered_mld)
-```
+- One-day planning horizon. The simulation is a sweep of assumptions, not a hydrological time simulation.
+- Most feeder capacities and zone boundaries are synthetic or estimated; see Data & methods in the app.
+- The QUBO covers a small reserve-dispatch subproblem only. CP-SAT solves the full allocation; QAOA is included to study the method, not because it is faster or better here.
+- Sector demand is estimated from population norms and reported figures, not metered consumption.
+
+## Earlier prototype (AquaQ)
+
+`aquaq/`, `diagnose.py`, `scripts/run_experiments.py` and `docs/` hold the earlier AquaQ prototype (a 3-stage CP-SAT model on a smaller sample network, with QUBO/QAOA experiments). Its documentation describes that model, not HydraQ's five-stage model. It is kept for reproducibility and is not used by the HydraQ app.
