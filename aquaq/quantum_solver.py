@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import math
+import sys
 import time
 from typing import Any, Literal
 
@@ -281,7 +282,10 @@ def solve_quantum_qaoa(
 
     effective_backend = simulator_backend
     aer_note = ""
-    if simulator_backend == "aer_simulator":
+    if simulator_backend == "aer_simulator" and sys.version_info >= (3, 14):
+        effective_backend = "statevector_sampler"
+        aer_note = "Qiskit StatevectorSampler selected for Python 3.14+ compatibility; simulated locally."
+    elif simulator_backend == "aer_simulator":
         try:
             from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
             from qiskit_aer import AerSimulator

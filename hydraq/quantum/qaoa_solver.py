@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 import threading
 import time
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 
@@ -25,6 +25,7 @@ def solve_subproblem_qaoa(
     maxiter: int = 50,
     seed: int = 42,
     simulator_backend: str = "aer_simulator",
+    progress_callback: Callable[[int], None] | None = None,
 ) -> dict[str, Any]:
     """Run Qiskit QAOA on a local quantum simulator and validate every sampled bitstring."""
     t0 = time.perf_counter()
@@ -47,7 +48,12 @@ def solve_subproblem_qaoa(
     in_worker_without_aer = (
         threading.current_thread() is not threading.main_thread() and "qiskit_aer" not in sys.modules
     )
-    if simulator_backend == "aer_simulator" and not in_worker_without_aer:
+    if simulator_backend == "aer_simulator" and sys.version_info >= (3, 14):
+        effective_backend = "statevector_sampler"
+        backend_note = "StatevectorSampler selected for Python 3.14+ compatibility; simulated locally (NOT quantum hardware)"
+        sampler = StatevectorSampler(seed=seed, default_shots=shots)
+        pm = None
+    elif simulator_backend == "aer_simulator" and not in_worker_without_aer:
         try:
             from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
             from qiskit_aer import AerSimulator
@@ -90,6 +96,8 @@ def solve_subproblem_qaoa(
 
     def _cb(eval_cnt: int, params: np.ndarray, val: float, meta: dict[str, Any]) -> None:
         trace.append({"eval": float(eval_cnt), "ising_energy": float(np.real(val))})
+        if progress_callback:
+            progress_callback(eval_cnt)
 
     qaoa = QAOA(sampler=sampler, optimizer=opt, reps=reps, initial_point=init_point, callback=_cb, pass_manager=pm)
     res = qaoa.compute_minimum_eigenvalue(ising_op)

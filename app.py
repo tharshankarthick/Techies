@@ -192,9 +192,14 @@ def _run_dispatch_benchmark(qubo, reps: int, shots: int, seed: int, events: Queu
     events.put(("Solving the CP-SAT reference", 0.15))
     cpsat = solve_subproblem_classical_cpsat(qubo)
     qaoa_runs = []
+    maxiter = 25
     for index, run_seed in enumerate((seed, seed + 1), start=1):
-        events.put((f"QAOA trial {index}/2 · {45} optimizer steps · seed {run_seed}", 0.15 + 0.425 * index))
-        qaoa_runs.append(solve_subproblem_qaoa(qubo, reps=reps, shots=shots, maxiter=45, seed=run_seed))
+        def report_evaluation(evaluation: int, trial: int = index):
+            fraction = 0.15 + 0.425 * ((trial - 1) + min(evaluation, maxiter) / maxiter)
+            events.put((f"QAOA trial {trial}/2 · optimizer evaluation {evaluation}/{maxiter} · seed {run_seed}", fraction))
+
+        events.put((f"Starting QAOA trial {index}/2 · seed {run_seed}", 0.15 + 0.425 * (index - 1)))
+        qaoa_runs.append(solve_subproblem_qaoa(qubo, reps=reps, shots=shots, maxiter=maxiter, seed=run_seed, progress_callback=report_evaluation))
     best = min((run for run in qaoa_runs if run.get("feasible")), key=lambda run: run["best_feasible"]["qubo_energy"], default=None)
     events.put(("Benchmark complete", 1.0))
     return {"exact": exact, "cpsat": cpsat, "qaoa_runs": qaoa_runs, "best_qaoa": best}
@@ -556,9 +561,7 @@ def main() -> None:
         with s3:
             st.write("")
             st.write("")
-            if st.button("Reset to Baseline", use_container_width=True):
-                _reset_scenario_state()
-                st.rerun()
+            st.button("Reset to Baseline", use_container_width=True, on_click=_reset_scenario_state)
 
         sl1, sl2, sl3, sl4, sl5 = st.columns(5)
         with sl1:

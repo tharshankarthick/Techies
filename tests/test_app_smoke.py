@@ -46,6 +46,35 @@ def test_hydraq_studio_all_8_pages_render_without_errors() -> None:
             q_btns = [b for b in at.button if "QAOA" in b.label]
             assert q_btns, "Quantum Lab benchmark button missing"
             q_btns[0].click().run()
+            at.session_state["hq_benchmark_future"].result(timeout=120)
+            at.run()
             assert not at.exception
             assert not [e.value for e in at.error]
+            assert "hq_quantum_cmp" in at.session_state
             _assert_no_indented_html_markdown(at, "Quantum lab (post-click)")
+
+
+def test_scenario_reset_restores_widget_values_without_state_error() -> None:
+    app_path = Path(__file__).resolve().parent.parent / "app.py"
+    at = AppTest.from_file(app_path, default_timeout=40).run()
+    at.sidebar.button(key="nav_btn_Scenario studio").click().run()
+    scenario = next(iter(at.selectbox(key="hq_scenario").options[1:]))
+    at.selectbox(key="hq_scenario").set_value(scenario).run()
+    at.selectbox(key="hq_scope").set_value("B").run()
+    next(button for button in at.button if button.label == "Reset to Baseline").click().run()
+
+    assert not at.exception
+    assert not [e.value for e in at.error]
+    assert at.session_state["hq_scenario"] == "baseline_reported"
+    assert at.session_state["hq_scope"] == "A"
+
+
+def test_maxcut_run_button_returns_shot_statistics() -> None:
+    app_path = Path(__file__).resolve().parent.parent / "app.py"
+    at = AppTest.from_file(app_path, default_timeout=40).run()
+    at.sidebar.button(key="nav_btn_Quantum lab").click().run()
+    next(button for button in at.button if button.label == "Run the hybrid loop").click().run()
+
+    assert not at.exception
+    assert not [e.value for e in at.error]
+    assert at.session_state["maxcut_result"]["shots"] == 512 * 12
