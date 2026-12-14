@@ -1,7 +1,6 @@
 """Tests for real Qiskit QAOA execution, reproducibility, guards, and fallbacks."""
 
 import math
-import pytest
 
 from aquaq.data.chennai_data import get_builtin_scenarios
 from aquaq.quantum_solver import (

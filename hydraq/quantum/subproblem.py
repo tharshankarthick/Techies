@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import math
 
 from hydraq.models.allocation_model import HydraQAllocationResult
-from hydraq.models.water_network import HydraQProblem, SECTOR_LABELS, SectorName
+from hydraq.models.water_network import HydraQProblem, SectorName
 
 
 @dataclass(frozen=True)

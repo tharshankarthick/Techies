@@ -225,7 +225,6 @@ def train_ward_models(bundle: Dataset1Bundle) -> dict[str, Any]:
             best_reg_rmse = m["rmse"]
             best_reg_name = name
             best_reg_pipe = pipe
-            best_test_pred = pred
 
     # Mark selected model
     for row in eval_rows:

@@ -3,7 +3,6 @@
 import math
 from pathlib import Path
 import shutil
-import tempfile
 import pytest
 
 from aquaq.data.chennai_data import (

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Literal
 
 QualityClass = Literal["potable", "treated_nonpotable", "raw", "unknown"]
 UseQuality = Literal["potable_use", "nonpotable_use"]

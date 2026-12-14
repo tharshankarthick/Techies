@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import math
 from typing import Mapping
 
 from hydraq.models.water_network import HydraQProblem, SECTOR_PRIORITY_ORDER, SectorName

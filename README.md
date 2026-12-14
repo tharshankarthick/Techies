@@ -100,6 +100,18 @@ python -m pytest -q
 python -m streamlit run app.py
 ```
 
+## Desktop app (Windows)
+
+`release/HydraQ-Desktop.zip` (95 MB) is a portable Windows 10/11 build. It contains its own Python 3.14 and every package in `requirements.txt`, plus the checked-in datasets. It does not need an installer, an internet connection or administrator rights.
+
+1. Unzip it.
+2. Double-click `HydraQ.exe`.
+3. HydraQ opens in its own Edge (or Chrome) app window. Closing the window stops the local server.
+
+The first start unpacks and prepares the runtime in `%LOCALAPPDATA%\HydraQ`, which takes about two minutes. Later starts take a few seconds.
+
+To rebuild the zip: `python desktop/build_desktop.py`. The script trims tests, headers, caches and notebook-only assets, packs everything with xz, and compiles the launcher with the .NET compiler that ships with Windows.
+
 ## Project layout
 
 ```text

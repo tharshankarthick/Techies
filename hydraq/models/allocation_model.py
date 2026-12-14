@@ -139,10 +139,6 @@ def solve_hydraq_cpsat(
     # Link allocation variables only for quality-compatible (link, zone, sector, use_quality)
     for l in links:
         l_qual = src_map[l.from_node].quality_class
-        if l_qual != l.quality_class and l.quality_class != "potable":
-            effective_qual = l_qual
-        else:
-            effective_qual = l.quality_class
         # Restrict to the stricter of source quality and link quality
         if l_qual in ("raw", "unknown") or l.quality_class in ("raw", "unknown"):
             continue

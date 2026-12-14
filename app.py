@@ -39,7 +39,6 @@ from hydraq.flow_animation import build_flow_scene
 from hydraq.data_pipeline import public_data as pdp
 from hydraq.simulation import DRIVERS, SimulationConfig, config_dict, diff_snapshots, run_simulation, snapshot_from_result, trajectory_frame
 from hydraq.ui_charts import (
-    AREA_TO_MODEL_ZONE,
     COLORS,
     kml_segment_midpoints,
     node_label,
