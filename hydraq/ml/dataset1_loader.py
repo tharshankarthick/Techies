@@ -149,6 +149,30 @@ def parse_transmission_lines_kml(kml_path: Path | None = None) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def parse_transmission_line_coordinates_kml(kml_path: Path | None = None) -> pd.DataFrame:
+    """Return every real KML pipe vertex, separated by nulls so map lines never bridge segments."""
+    path = kml_path or (DATASET1_DIR / "chennaiwatertransmissionline.kml")
+    root = ET.parse(path).getroot()
+    rows: list[dict[str, Any]] = []
+    for index, pm in enumerate(root.findall(".//kml:Placemark", KML_NS), start=1):
+        coords_el = pm.find(".//kml:LineString//kml:coordinates", KML_NS)
+        if coords_el is None or not coords_el.text:
+            continue
+        sd = {d.attrib.get("name"): d.text for d in pm.findall(".//kml:SimpleData", KML_NS)}
+        segment_id = sd.get("objectid") or str(index)
+        road = sd.get("road_name") or "Road name not supplied"
+        pipe_size = pd.to_numeric(sd.get("size_of_pipe_mm"), errors="coerce")
+        for token in coords_el.text.split():
+            parts = token.split(",")
+            try:
+                lon, lat = float(parts[0]), float(parts[1])
+            except (IndexError, ValueError):
+                continue
+            rows.append({"longitude": lon, "latitude": lat, "segment_id": segment_id, "road": road, "pipe_size_mm": pipe_size})
+        rows.append({"longitude": None, "latitude": None, "segment_id": None, "road": None, "pipe_size_mm": None})
+    return pd.DataFrame(rows)
+
+
 def load_reservoir_levels_and_rainfall(data_dir: Path | None = None) -> pd.DataFrame:
     """Load and merge chennai_reservoir_levels.csv and chennai_reservoir_rainfall.csv."""
     ddir = data_dir or DATASET1_DIR

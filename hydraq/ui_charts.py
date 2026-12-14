@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pandas as pd
+import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 
@@ -179,9 +180,11 @@ def plot_3d_network(problem: HydraQProblem, res: HydraQAllocationResult) -> go.F
     sources, zones = problem.active_sources(), problem.active_zones()
     positions: dict[str, tuple[float, float, float]] = {}
     for index, source in enumerate(sources):
-        positions[source.source_id] = (-1.3, (index - (len(sources) - 1) / 2) * 0.58, 0.55 if source.quality_class == "treated_nonpotable" else 0.0)
+        y = -2.5 + 5.0 * index / max(1, len(sources) - 1)
+        positions[source.source_id] = (-2.2, y, 0.55 if source.quality_class == "treated_nonpotable" else 0.0)
     for index, zone in enumerate(zones):
-        positions[zone.zone_id] = (1.3, (index - (len(zones) - 1) / 2) * 0.58, (index % 2) * 0.45)
+        y = -2.5 + 5.0 * index / max(1, len(zones) - 1)
+        positions[zone.zone_id] = (2.2, y, (index % 2) * 0.45)
 
     fig = go.Figure()
     for link in problem.active_links():
@@ -200,23 +203,23 @@ def plot_3d_network(problem: HydraQProblem, res: HydraQAllocationResult) -> go.F
 
     fig.add_trace(go.Scatter3d(
         x=[positions[source.source_id][0] for source in sources], y=[positions[source.source_id][1] for source in sources], z=[positions[source.source_id][2] for source in sources],
-        mode="markers+text", name="Sources", text=[source.source_name for source in sources], textposition="middle left",
-        customdata=[[source.source_id, source.data_status, res.source_used_mld.get(source.source_id, 0.0), source.available_mld, source.quality_class] for source in sources],
+        mode="markers", name="Sources",
+        customdata=[[source.source_name, source.source_id, source.data_status, res.source_used_mld.get(source.source_id, 0.0), source.available_mld, source.quality_class] for source in sources],
         marker={"size": 9, "color": ["#0F766E" if source.quality_class == "treated_nonpotable" else "#2875A6" for source in sources], "line": {"color": "white", "width": 1}},
-        hovertemplate="%{text}<br>%{customdata[0]} · %{customdata[1]}<br>Used %{customdata[2]:.1f} / %{customdata[3]:.1f} MLD<br>%{customdata[4]}<extra></extra>",
+        hovertemplate="%{customdata[0]}<br>%{customdata[1]} · %{customdata[2]}<br>Used %{customdata[3]:.1f} / %{customdata[4]:.1f} MLD<br>%{customdata[5]}<extra></extra>",
     ))
     zone_service = {row["Zone ID"]: row["Overall Service (%)"] for row in zone_breakdown_df(problem, res).to_dict("records")}
     fig.add_trace(go.Scatter3d(
         x=[positions[zone.zone_id][0] for zone in zones], y=[positions[zone.zone_id][1] for zone in zones], z=[positions[zone.zone_id][2] for zone in zones],
-        mode="markers+text", name="Demand zones", text=[zone.zone_name for zone in zones], textposition="middle right",
-        customdata=[[zone.zone_id, zone.data_status, zone_service.get(zone.zone_id, 0.0)] for zone in zones],
+        mode="markers", name="Demand zones",
+        customdata=[[zone.zone_name, zone.zone_id, zone.data_status, zone_service.get(zone.zone_id, 0.0)] for zone in zones],
         marker={"size": 10, "color": [zone_service.get(zone.zone_id, 0.0) for zone in zones], "colorscale": [[0, "#D87957"], [1, "#0F766E"]], "cmin": 0, "cmax": 100, "colorbar": {"title": "Service %", "len": 0.55}, "line": {"color": "white", "width": 1}},
-        hovertemplate="%{text}<br>%{customdata[0]} · %{customdata[1]}<br>Service %{customdata[2]:.1f}%<extra></extra>",
+        hovertemplate="%{customdata[0]}<br>%{customdata[1]} · %{customdata[2]}<br>Service %{customdata[3]:.1f}%<extra></extra>",
     ))
     fig.update_layout(
-        height=560, margin={"l": 0, "r": 10, "t": 18, "b": 0}, paper_bgcolor="white",
+        height=560, margin={"l": 12, "r": 12, "t": 18, "b": 0}, paper_bgcolor="white",
         legend={"orientation": "h", "y": 1.04},
-        scene={"xaxis": {"visible": False}, "yaxis": {"visible": False}, "zaxis": {"visible": False}, "aspectmode": "manual", "aspectratio": {"x": 1.4, "y": 1.35, "z": 0.72}, "camera": {"eye": {"x": 1.7, "y": 1.7, "z": 1.1}}},
+        scene={"xaxis": {"visible": False}, "yaxis": {"visible": False}, "zaxis": {"visible": False}, "aspectmode": "manual", "aspectratio": {"x": 1.5, "y": 1.5, "z": 0.8}, "camera": {"eye": {"x": 1.7, "y": 1.7, "z": 1.2}}},
     )
     return fig
 
@@ -295,6 +298,109 @@ def plot_3d_grouped_bars(
             "aspectmode": "manual", "aspectratio": {"x": 1.8, "y": 0.85, "z": 0.9},
             "camera": {"eye": {"x": 1.65, "y": 1.65, "z": 1.2}},
         },
+    )
+    return fig
+
+
+def plot_reservoir_storage_3d(
+    history: pd.DataFrame,
+    forecast: pd.DataFrame,
+    focus: str,
+    capacities: dict[str, float],
+) -> go.Figure:
+    """Show all lake histories and forecast uncertainty in one rotatable time-space view."""
+    lakes = ["POONDI", "CHOLAVARAM", "REDHILLS", "CHEMBARAMBAKKAM"]
+    names = lakes + ["TOTAL"]
+    colors = ["#1675C1", "#18A999", "#8C63C7", "#D78336", "#0B1B2B"]
+    historical_dates = pd.to_datetime(history["Date"])
+    forecast_dates = pd.to_datetime(forecast["Date"])
+    fig = go.Figure()
+
+    for lane, name in enumerate(names):
+        color = colors[lane]
+        col = "Total_MCFT" if name == "TOTAL" else name
+        is_focus = focus == name or (focus == "TOTAL (4 Reservoirs)" and name == "TOTAL")
+        width = 5 if is_focus else 2.2
+        status = history["Data_Status"].fillna("Unclassified").astype(str).to_numpy()
+        fig.add_trace(go.Scatter3d(
+            x=historical_dates, y=np.full(len(history), lane), z=history[col], mode="lines",
+            name=f"{name.title()} history", legendgroup=name, showlegend=True,
+            line={"color": color, "width": width}, connectgaps=False, customdata=status,
+            hovertemplate=f"%{{x|%b %Y}}<br>{name.title()}<br>Storage: %{{z:,.0f}} MCFT<br>Status: %{{customdata}}<extra></extra>",
+        ))
+
+        if name == "TOTAL":
+            center = forecast["Total_MCFT"]
+            low = forecast[[f"{lake}_uncertainty_lower" for lake in lakes]].sum(axis=1)
+            high = forecast[[f"{lake}_uncertainty_upper" for lake in lakes]].sum(axis=1)
+            capacity = sum(capacities.values())
+        else:
+            center = forecast[name]
+            low = forecast[f"{name}_uncertainty_lower"]
+            high = forecast[f"{name}_uncertainty_upper"]
+            capacity = capacities[name]
+
+        fig.add_trace(go.Surface(
+            x=[forecast_dates, forecast_dates],
+            y=[np.full(len(forecast_dates), lane - 0.16), np.full(len(forecast_dates), lane + 0.16)],
+            z=[low, high], colorscale=[[0, color], [1, color]], opacity=0.14 if is_focus else 0.045,
+            showscale=False, showlegend=False, hoverinfo="skip", connectgaps=False,
+        ))
+        fig.add_trace(go.Scatter3d(
+            x=forecast_dates, y=np.full(len(forecast_dates), lane), z=center, mode="lines",
+            name=f"{name.title()} 2026 estimate", legendgroup=name, showlegend=False,
+            line={"color": color, "width": 4 if is_focus else 2.5, "dash": "dash"},
+            hovertemplate=f"%{{x|%b %Y}}<br>{name.title()} estimate: %{{z:,.0f}} MCFT<extra></extra>",
+        ))
+        fig.add_trace(go.Scatter3d(
+            x=[forecast_dates.min(), forecast_dates.max()], y=[lane, lane], z=[capacity, capacity],
+            mode="lines", showlegend=False, line={"color": "#82929B", "width": 1.5, "dash": "dot"},
+            text=[f"{name.title()} capacity: {capacity:,.0f} MCFT"] * 2,
+            hovertemplate="%{text}<extra></extra>",
+        ))
+
+    fig.update_layout(
+        title={"text": "Chennai reservoir storage · history and 2026 outlook", "x": 0.02, "xanchor": "left", "font": {"size": 18}},
+        height=610, margin={"l": 0, "r": 20, "t": 58, "b": 8}, paper_bgcolor="white",
+        legend={"orientation": "h", "y": 1.03, "x": 1, "xanchor": "right", "title": {"text": "Reservoir"}},
+        scene={
+            "xaxis": {"title": "Date", "type": "date", "nticks": 7, "tickformat": "%Y", "gridcolor": "#DCE5E8", "showbackground": False},
+            "yaxis": {"title": "", "tickmode": "array", "tickvals": list(range(len(names))),
+                      "ticktext": [name.title() for name in names], "range": [-0.45, len(names) - 0.55],
+                      "gridcolor": "#E8EEF0", "showbackground": False},
+            "zaxis": {"title": "Storage (MCFT)", "rangemode": "tozero", "gridcolor": "#DCE5E8", "showbackground": False},
+            "aspectmode": "manual", "aspectratio": {"x": 2.0, "y": 1.0, "z": 0.9},
+            "camera": {"eye": {"x": 1.65, "y": -1.65, "z": 1.15}},
+        },
+    )
+    return fig
+
+
+def plot_transmission_kml_map(pipe_vertices: pd.DataFrame, ward_points: pd.DataFrame) -> go.Figure:
+    """Draw the supplied KML pipeline geometry and real ward-cluster coordinates without map tiles."""
+    fig = go.Figure()
+    fig.add_trace(go.Scattergl(
+        x=pipe_vertices["longitude"], y=pipe_vertices["latitude"], mode="lines", name="KML transmission pipes",
+        line={"color": "#4F9EAA", "width": 1.05}, opacity=0.63,
+        customdata=pipe_vertices[["segment_id", "road", "pipe_size_mm"]],
+        hovertemplate="Pipe %{customdata[0]}<br>%{customdata[1]}<br>%{customdata[2]} mm<extra></extra>",
+    ))
+    cluster_colors = ["#1675C1", "#E37A55", "#18A999", "#8C63C7", "#D78336"]
+    clusters = sorted(ward_points["Cluster"].dropna().astype(str).unique())
+    for index, cluster in enumerate(clusters):
+        points = ward_points[ward_points["Cluster"].astype(str) == cluster]
+        fig.add_trace(go.Scattergl(
+            x=points["centroid_lon"], y=points["centroid_lat"], mode="markers", name=f"Ward cluster {cluster}",
+            marker={"size": 7, "color": cluster_colors[index % len(cluster_colors)], "line": {"color": "white", "width": 0.8}},
+            customdata=points[["Location", "area_num", "Jan", "Feb", "Mar", "total_pipe_km"]],
+            hovertemplate="%{customdata[0]} · Area %{customdata[1]}<br>Jan–Mar readings: %{customdata[2]}, %{customdata[3]}, %{customdata[4]}<br>Pipe network: %{customdata[5]:.1f} km<extra></extra>",
+        ))
+    fig.update_layout(
+        title={"text": "Chennai water network · supplied KML geometry", "x": 0.02, "xanchor": "left", "font": {"size": 17}},
+        height=520, margin={"l": 8, "r": 12, "t": 48, "b": 8}, paper_bgcolor="white",
+        plot_bgcolor="#F2F7F8", legend={"orientation": "h", "y": 1.02},
+        xaxis={"title": "Longitude", "scaleanchor": "y", "scaleratio": 1, "showgrid": False, "zeroline": False},
+        yaxis={"title": "Latitude", "showgrid": False, "zeroline": False},
     )
     return fig
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -20,6 +21,7 @@ from aquaq.data.forecasting_data import (
 )
 from hydraq.data_pipeline.loader import load_hydraq_bundle
 from hydraq.ml.train_models import ML_RESULTS_DIR, run_full_dataset1_training
+from hydraq.ml.dataset1_loader import parse_transmission_line_coordinates_kml
 from hydraq.models.allocation_model import solve_hydraq_cpsat
 from hydraq.models.policy_baselines import (
     solve_priority_first_baseline,
@@ -38,7 +40,9 @@ from hydraq.quantum.subproblem import build_quantum_subproblem
 from hydraq.ui_charts import (
     plot_3d_grouped_bars,
     plot_3d_network,
+    plot_reservoir_storage_3d,
     plot_sector_allocation_bars,
+    plot_transmission_kml_map,
     sector_breakdown_df,
     zone_breakdown_df,
 )
@@ -86,6 +90,34 @@ def _load_forecast_tables():
         load_forecast_eval_df(),
         load_external_spot_checks_df(),
     )
+
+
+@st.cache_data(show_spinner=False)
+def _load_pipe_map_vertices():
+    return parse_transmission_line_coordinates_kml()
+
+
+def _binding_constraint_table(constraints: list[str]) -> pd.DataFrame:
+    """Turn solver audit strings into readable resource, flow, and capacity rows."""
+    def pretty_node(value: str) -> str:
+        return value.replace("WS_", "").replace("Z_", "").replace("_", " ").title()
+
+    rows = []
+    for item in constraints:
+        link = re.fullmatch(r"Link (\S+) \((.*?)\) at ([\d.]+)/([\d.]+) MLD", item)
+        source = re.fullmatch(r"Source (\S+) exhausted \(([\d.]+)/([\d.]+) MLD\)", item)
+        if link:
+            start, end = link.group(2).split("->", maxsplit=1)
+            resource = f"{link.group(1).replace('LNK_', '').replace('_', ' ').title()} · {pretty_node(start)} → {pretty_node(end)}"
+            kind, used, capacity = "Pipeline", float(link.group(3)), float(link.group(4))
+        elif source:
+            resource = source.group(1).replace("WS_", "").replace("_", " ").title()
+            kind, used, capacity = "Water source", float(source.group(2)), float(source.group(3))
+        else:
+            rows.append({"Type": "Constraint", "Resource": item, "Used (MLD)": "—", "Capacity (MLD)": "—", "Utilization": "—"})
+            continue
+        rows.append({"Type": kind, "Resource": resource, "Used (MLD)": used, "Capacity (MLD)": capacity, "Utilization": f"{100 * used / capacity:.1f}%" if capacity else "—"})
+    return pd.DataFrame(rows, columns=["Type", "Resource", "Used (MLD)", "Capacity (MLD)", "Utilization"])
 
 
 @st.cache_data(show_spinner=False)
@@ -346,10 +378,10 @@ def main() -> None:
                         "badge": "OPTIMAL" if cp_res.is_optimal else "FEASIBLE",
                     },
                     {
-                        "label": "RESIDENTIAL EQUITY",
+                        "label": "RESIDENTIAL FAIRNESS",
                         "value": f"{fm.residential_jains_index:.4f}",
-                        "unit": "Jain",
-                        "sub": f"Min zone: {fm.residential_zone_min_ratio * 100:.1f}%",
+                        "unit": "INDEX",
+                        "sub": f"Jain fairness index · 1.00 = equal service · minimum zone {fm.residential_zone_min_ratio * 100:.1f}%",
                         "dot_color": "#0F766E",
                         "badge": "VERIFIED",
                     },
@@ -491,39 +523,14 @@ def main() -> None:
                 st.dataframe(supplied_zones[["Zone Name", "Ward No.", "Supply (MLD, derived)", "Usage (MLD, derived)", "Usage / supply (%)", "%age of Area with water supply network"]], width="stretch", hide_index=True)
 
         fc_2026, comb_df, eval_df, spot_df = _load_forecast_tables()
-        with st.expander("2004–2020 Observed Storage & 2026 Climatological Baseline Trajectory"):
-            res_pick = st.selectbox("Select Reservoir Series", ["TOTAL (4 Reservoirs)", "POONDI", "CHOLAVARAM", "REDHILLS", "CHEMBARAMBAKKAM"])
-            c_l, c_r = st.columns(2)
-            with c_l:
-                col_y = "Total_MCFT" if res_pick.startswith("TOTAL") else res_pick
-                fig_h = px.line(
-                    comb_df[["Date", col_y, "Data_Status"]].rename(columns={col_y: "Storage (MCFT)"}),
-                    x="Date",
-                    y="Storage (MCFT)",
-                    color="Data_Status",
-                    title=f"2004–2026 Storage Timeline: {res_pick}",
-                    color_discrete_map={"OBSERVED": "#0369A1", "ESTIMATED_GAP": "#94A3B8", "ESTIMATED": "#0F766E"},
-                )
-                fig_h.update_layout(height=320, plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
-                st.plotly_chart(fig_h, width="stretch")
-            with c_r:
-                if res_pick.startswith("TOTAL"):
-                    ym = fc_2026["Total_MCFT"]
-                    yl = fc_2026[["POONDI_uncertainty_lower", "CHOLAVARAM_uncertainty_lower", "REDHILLS_uncertainty_lower", "CHEMBARAMBAKKAM_uncertainty_lower"]].sum(axis=1)
-                    yh = fc_2026[["POONDI_uncertainty_upper", "CHOLAVARAM_uncertainty_upper", "REDHILLS_uncertainty_upper", "CHEMBARAMBAKKAM_uncertainty_upper"]].sum(axis=1)
-                    cap_v = sum(RESERVOIR_CAPACITY_MCFT.values())
-                else:
-                    ym = fc_2026[res_pick]
-                    yl = fc_2026[f"{res_pick}_uncertainty_lower"]
-                    yh = fc_2026[f"{res_pick}_uncertainty_upper"]
-                    cap_v = RESERVOIR_CAPACITY_MCFT[res_pick]
-                fig_f = go.Figure()
-                fig_f.add_trace(go.Scatter(x=fc_2026["Date"], y=yh, mode="lines", line=dict(width=0), showlegend=False))
-                fig_f.add_trace(go.Scatter(x=fc_2026["Date"], y=yl, mode="lines", line=dict(width=0), fill="tonexty", fillcolor="rgba(15, 118, 110, 0.16)", name="80% Uncertainty Band"))
-                fig_f.add_trace(go.Scatter(x=fc_2026["Date"], y=ym, mode="lines", line=dict(color="#0F766E", width=2.3), name="2026 Climatology Estimate"))
-                fig_f.add_hline(y=cap_v, line_dash="dot", line_color="#64748B", annotation_text=f"Capacity {cap_v:,.0f} MCFT")
-                fig_f.update_layout(title=f"2026 Estimated Trajectory: {res_pick}", yaxis_title="Storage (MCFT)", height=320, plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
-                st.plotly_chart(fig_f, width="stretch")
+        with st.expander("2004–2026 Reservoir History & 2026 Outlook"):
+            res_pick = st.selectbox("Highlight reservoir", ["TOTAL (4 Reservoirs)", "POONDI", "CHOLAVARAM", "REDHILLS", "CHEMBARAMBAKKAM"])
+            st.plotly_chart(
+                plot_reservoir_storage_3d(comb_df, fc_2026, res_pick, RESERVOIR_CAPACITY_MCFT),
+                width="stretch",
+                alt="Interactive 3D history and 2026 outlook for Chennai's four reservoirs and combined storage; shaded bands show forecast uncertainty",
+            )
+            st.caption("Drag to rotate · X is date, each Y lane is a reservoir, and Z is storage in MCFT. Shaded ribbons are forecast uncertainty; dotted lines mark capacity.")
 
         with st.expander("Installed Treatment Capacities (1,494 MLD) & Unresolved Data Discrepancies"):
             st.dataframe(bundle.treatment_facilities, width="stretch", hide_index=True)
@@ -571,9 +578,30 @@ def main() -> None:
                 st.dataframe(zone_breakdown_df(problem, cp_res), width="stretch", hide_index=True)
 
             with st.expander("Decision Rationale, Binding Constraints & Stage Objectives"):
+                st.markdown("**What the optimizer prioritized**")
                 st.write(cp_res.explanation)
-                st.write("**Binding Constraints (>=98% utilized):**", cp_res.binding_constraints or ["None"])
-                st.json(cp_res.stage_objectives)
+                st.markdown("**Resources at or near capacity**")
+                binding_df = _binding_constraint_table(cp_res.binding_constraints)
+                if binding_df.empty:
+                    st.success("No pipeline or source constraints reached the 98% utilization threshold.")
+                else:
+                    st.dataframe(binding_df, width="stretch", hide_index=True)
+                objective_labels = {
+                    "stage1_tier1_critical_weighted": ("Stage 1", "Protect critical hospital, essential service, and household needs", "Weighted score"),
+                    "stage2_tier2_critical_weighted": ("Stage 2", "Protect critical school, commercial, and industrial needs", "Weighted score"),
+                    "stage3_normal_shortage_weighted": ("Stage 3", "Reduce remaining normal-demand shortages", "Weighted score"),
+                    "stage4_residential_equity_gap_pct": ("Stage 4", "Reduce residential service gaps across zones", "Percentage points"),
+                    "stage5_delivery_cost_scaled": ("Stage 5", "Reduce delivery cost while respecting water quality", "Scaled cost"),
+                }
+                objective_rows = [
+                    {"Stage": stage, "Priority": label, "Objective value": f"{cp_res.stage_objectives[key]:,.0f}", "Measure": measure}
+                    for key, (stage, label, measure) in objective_labels.items()
+                    if key in cp_res.stage_objectives
+                ]
+                if "stage4_residential_equity_gap_pct" not in cp_res.stage_objectives:
+                    objective_rows.insert(3, {"Stage": "Stage 4", "Priority": "Residential fairness balancing", "Objective value": "Not applied", "Measure": "Efficiency-first policy"})
+                st.markdown("**Five-stage solver objectives**")
+                st.dataframe(pd.DataFrame(objective_rows), width="stretch", hide_index=True)
         else:
             st.error(f"Infeasible (`{cp_res.status}`): {cp_res.error_message}")
 
@@ -731,7 +759,7 @@ def main() -> None:
         render_register_card(
             "POLICY MATRIX",
             "Sector protection and residential equity across policies",
-            ["Policy", "Delivered", "Critical Coverage", "Hospitals", "Res Jain Index", "Status"],
+            ["Policy", "Delivered", "Critical Coverage", "Hospitals", "Residential fairness", "Status"],
             pol_rows,
         )
         st.plotly_chart(
@@ -995,19 +1023,10 @@ def main() -> None:
             with m_r:
                 ward_plot = ward_df.dropna(subset=["centroid_lat", "centroid_lon"]).copy()
                 ward_plot["Cluster"] = ward_plot["cluster_id"].astype(str)
-                fig_map = px.scatter(
-                    ward_plot,
-                    x="centroid_lon",
-                    y="centroid_lat",
-                    color="Cluster",
-                    size="Mar",
-                    hover_name="Location",
-                    hover_data=["area_num", "Jan", "Feb", "Mar", "total_pipe_km"],
-                    height=340,
-                    title="Chennai Ward Spatial Clusters · KML Coordinates",
-                )
-                fig_map.update_layout(margin=dict(l=8, r=8, t=42, b=8), xaxis_title="Longitude", yaxis_title="Latitude", yaxis={"scaleanchor": "x", "scaleratio": 1})
-                st.plotly_chart(fig_map, width="stretch", alt="Ward cluster locations from supplied KML centroid coordinates, rendered without external map tiles")
+                pipe_vertices = _load_pipe_map_vertices()
+                fig_map = plot_transmission_kml_map(pipe_vertices, ward_plot)
+                st.plotly_chart(fig_map, width="stretch", alt="Chennai's 5,700 KML water-pipe segments overlaid with clustered ward locations")
+                st.caption("The attached KML matches the transmission-network file already in this project: 5,700 pipe segments and 21,604 line vertices. The map uses those real coordinates and works without external map tiles.")
 
             with st.expander("ML Benchmarks, Ward Clusters & SHA-256 Deduplication Manifest"):
                 st.dataframe(res_eval_df, width="stretch", hide_index=True)
