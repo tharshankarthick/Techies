@@ -1,0 +1,6 @@
+flow_quantum_mld,cpsat_status,cpsat_runtime_sec,cpsat_unmet_essential_mld,qubo_total_qubits,qubo_decision_qubits,qubo_slack_qubits,ising_pauli_terms,statevector_dim_2_pow_n,tractable_local_sim
+20.0,OPTIMAL,0.008085100000243983,10.0,5,3,2,12.0,2^5,True
+10.0,OPTIMAL,0.013635900000736001,10.0,16,9,7,80.0,2^16,True
+5.0,OPTIMAL,0.01763799999935145,10.0,26,15,11,202.0,2^26,False
+2.0,OPTIMAL,0.0164002999999866,10.0,36,21,15,380.0,2^36,False
+1.0,OPTIMAL,0.016083999999864318,10.0,46,27,19,,2^46,False

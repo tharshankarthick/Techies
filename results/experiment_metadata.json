@@ -1,0 +1,12 @@
+{
+  "generated_utc": "2026-12-13T15:26:53.948134+00:00",
+  "benchmark_scenario": "chennai_small_demo",
+  "seed": 42,
+  "artifacts": [
+    "scenario_suite_benchmark.csv",
+    "supply_sensitivity.csv",
+    "qaoa_depth_sweep.csv",
+    "qaoa_shot_sweep.csv",
+    "qubo_scaling.csv"
+  ]
+}

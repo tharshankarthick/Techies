@@ -1,0 +1,9 @@
+facility_id,facility_name,capacity_mld,reported_output_mld,observation_date,source_id,data_status,quality_output,notes
+WTP_KILPAUK,Kilpauk WTP,270.0,,2025-01-01,SRC_TNUIFSL_IEE,reported,potable,Installed capacity from TNUFIP IEE report; actual daily output varies
+WTP_REDHILLS,Red Hills (Puzhal) WTP,300.0,,2025-01-01,SRC_TNUIFSL_IEE,reported,potable,Installed capacity from TNUFIP IEE report
+WTP_CHEM,Chembarambakkam WTP,530.0,,2025-01-01,SRC_TNUIFSL_IEE,reported,potable,Installed capacity from TNUFIP IEE report
+WTP_VADAKUTHU,Vadakuthu WTP (Veeranam),180.0,,2025-01-01,SRC_TNUIFSL_IEE,reported,potable,Installed capacity from TNUFIP IEE report
+WTP_SURAPATTU,Surapattu WTP,14.0,,2025-01-01,SRC_TNUIFSL_IEE,reported,potable,Installed capacity from TNUFIP IEE report
+DESAL_COMBINED,Minjur & Nemmeli Desalination Plants,200.0,138.0,2025-01-01,SRC_TNUIFSL_IEE,reported,potable,200 MLD installed (TNUFIP IEE); 138 MLD reported output in TNIDB 2024-12 doc
+TTRO_KOYAMBEDU,Koyambedu TTRO Plant,45.0,,2026-07-01,SRC_DTNEXT_TTRO_2026_07,reported,treated_nonpotable,Tertiary treated RO water for industrial parks (non-potable reuse)
+TTRO_KODUNGAIYUR,Kodungaiyur TTRO Plant,45.0,,2026-03-06,SRC_NIE_TTRO_2026_03,reported,treated_nonpotable,Serves northern Manali industrial corridor (under PPP upgrade 2026)

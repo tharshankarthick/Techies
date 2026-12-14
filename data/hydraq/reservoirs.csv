@@ -1,0 +1,9 @@
+reservoir_id,reservoir_name,capacity_mcft,storage_mcft,reported_pct,observation_date,publication_date,source_id,data_status,notes
+RES_POONDI_2025,Poondi,3231.0,2976.0,92.11,2025-02-18,2025-02-18,SRC_CMWSSB_PORTAL_2025,historical,Historical CMWSSB CMS snapshot (not current 2026 storage)
+RES_CHOLA_2025,Cholavaram,1081.0,140.0,12.95,2025-02-18,2025-02-18,SRC_CMWSSB_PORTAL_2025,historical,Portal lists 1081 MCFT capacity (vs 881 MCFT in TNIDB doc - preserved separately)
+RES_REDHILLS_2025,Puzhal / Red Hills,3300.0,3123.0,94.64,2025-02-18,2025-02-18,SRC_CMWSSB_PORTAL_2025,historical,Historical CMWSSB CMS snapshot
+RES_KANNAN_2025,Kannankottai-Thervoy Kandigai,500.0,458.0,91.60,2025-02-18,2025-02-18,SRC_CMWSSB_PORTAL_2025,historical,Historical CMWSSB CMS snapshot
+RES_CHEM_2025,Chembarambakkam,3645.0,3387.0,92.92,2025-02-18,2025-02-18,SRC_CMWSSB_PORTAL_2025,historical,Historical CMWSSB CMS snapshot
+RES_VEER_2025,Veeranam,1465.0,978.2,66.77,2025-02-18,2025-02-18,SRC_CMWSSB_PORTAL_2025,historical,Historical CMWSSB CMS snapshot (external feeder tank)
+RES_TOTAL_2025,Combined 6-Reservoir Total (2025 Snapshot),13222.0,11062.2,83.67,2025-02-18,2025-02-18,SRC_CMWSSB_PORTAL_2025,historical,Historical CMWSSB snapshot total
+RES_TOTAL_2026_12_05,Combined 6-Reservoir Total (Dec 2026 Report),13222.0,4829.48,36.53,2026-12-05,2026-12-06,SRC_DTNEXT_2026_12_06,reported,Dated news report citing severe Northeast monsoon deficit storage

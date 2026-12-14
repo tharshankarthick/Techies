@@ -1,0 +1,22 @@
+link_id,from_node,to_node,capacity_mld,cost_per_mld,quality_class,scope,data_status,source_id,notes
+LNK_RES_N,WS_RESERVOIRS,Z_NORTH,290.0,1.0,potable,BOTH,synthetic,SRC_SYNTHETIC_DEMO,Synthetic corridor from Red Hills/Poondi WTPs to North GCC
+LNK_RES_C,WS_RESERVOIRS,Z_CENTRAL,320.0,1.0,potable,BOTH,synthetic,SRC_SYNTHETIC_DEMO,Synthetic corridor from Kilpauk/Chembarambakkam WTPs to Central GCC
+LNK_RES_S,WS_RESERVOIRS,Z_SOUTH,270.0,1.1,potable,BOTH,synthetic,SRC_SYNTHETIC_DEMO,Synthetic corridor from Chembarambakkam WTP to South GCC
+LNK_RES_P,WS_RESERVOIRS,Z_PERI_GCC,80.0,1.3,potable,BOTH,synthetic,SRC_SYNTHETIC_DEMO,Synthetic corridor to added GCC areas
+LNK_VEER_S,WS_VEERANAM,Z_SOUTH,130.0,1.2,potable,BOTH,synthetic,SRC_SYNTHETIC_DEMO,Veeranam/Vadakuthu pipeline feeding southern/central corridors
+LNK_VEER_C,WS_VEERANAM,Z_CENTRAL,80.0,1.3,potable,BOTH,synthetic,SRC_SYNTHETIC_DEMO,Veeranam/Vadakuthu central feeder
+LNK_DES_N,WS_DESAL,Z_NORTH,95.0,1.6,potable,BOTH,synthetic,SRC_SYNTHETIC_DEMO,Minjur desalination northern trunk
+LNK_DES_S,WS_DESAL,Z_SOUTH,105.0,1.6,potable,BOTH,synthetic,SRC_SYNTHETIC_DEMO,Nemmeli desalination southern trunk
+LNK_GW_P,WS_GROUNDWATER,Z_PERI_GCC,24.0,1.4,potable,BOTH,synthetic,SRC_SYNTHETIC_DEMO,Added-area groundwater and well fields
+LNK_GW_N,WS_GROUNDWATER,Z_NORTH,10.0,1.4,potable,BOTH,synthetic,SRC_SYNTHETIC_DEMO,Well-field supplement to North GCC
+LNK_TNK_ALL_P,WS_TANKERS_CORE,Z_PERI_GCC,28.0,2.5,potable,BOTH,synthetic,SRC_SYNTHETIC_DEMO,Mobile tanker supply prioritizing unpiped added areas
+LNK_TNK_ALL_C,WS_TANKERS_CORE,Z_CENTRAL,20.0,2.5,potable,BOTH,synthetic,SRC_SYNTHETIC_DEMO,Emergency mobile tanker support to central hospitals/pockets
+LNK_TTRO_MAN,WS_TTRO_KODUNGAIYUR,Z_IND_MANALI,45.0,0.8,treated_nonpotable,B,synthetic,SRC_NIE_TTRO_2026_03,Kodungaiyur TTRO pipeline to Manali industrial corridor (Scope B only)
+LNK_TTRO_SRI,WS_TTRO_KOYAMBEDU,Z_IND_SRIPER,45.0,0.9,treated_nonpotable,B,synthetic,SRC_DTNEXT_TTRO_2026_07,Koyambedu 45 MLD TTRO 60-km pipeline to Sriperumbudur-Oragadam (Scope B only)
+LNK_EXT_N,WS_CONTINGENCY_EXT,Z_NORTH,80.0,2.2,potable,BOTH,planned,SRC_DC_2026_12_11,Planned external quarry/borewell contingency link (disabled in baseline)
+LNK_EXT_C,WS_CONTINGENCY_EXT,Z_CENTRAL,80.0,2.2,potable,BOTH,planned,SRC_DC_2026_12_11,Planned external contingency link
+LNK_EXT_S,WS_CONTINGENCY_EXT,Z_SOUTH,80.0,2.2,potable,BOTH,planned,SRC_DC_2026_12_11,Planned external contingency link
+LNK_TTRO_EXP_C,WS_TTRO_EXPANSION,Z_CENTRAL,20.0,1.0,treated_nonpotable,BOTH,planned,SRC_DTNEXT_TTRO_2026_07,Planned TTRO cooling/flushing reuse for commercial high-rises (disabled in baseline)
+LNK_TTRO_EXP_S,WS_TTRO_EXPANSION,Z_SOUTH,20.0,1.0,treated_nonpotable,BOTH,planned,SRC_DTNEXT_TTRO_2026_07,Planned TTRO cooling/flushing reuse for IT corridors (disabled in baseline)
+LNK_RES_MAN,WS_RESERVOIRS,Z_IND_MANALI,20.0,1.5,potable,B,synthetic,SRC_SYNTHETIC_DEMO,Potable allocation to Manali industrial human/boiler fraction (Scope B only)
+LNK_RES_SRI,WS_RESERVOIRS,Z_IND_SRIPER,20.0,1.6,potable,B,synthetic,SRC_SYNTHETIC_DEMO,Potable allocation to SIPCOT human/boiler fraction (Scope B only)

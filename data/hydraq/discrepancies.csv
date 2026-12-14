@@ -1,0 +1,10 @@
+discrepancy_id,topic,source_a,value_a,source_b,value_b,resolution_policy
+DISC_01,Cholavaram & total reservoir capacity,CMWSSB Portal Snapshot (2025-02-18),Cholavaram 1081 MCFT / Total 13222 MCFT,TNIDB AMRUT Project Document,Cholavaram 881 MCFT / Total 12522 MCFT,Preserved separately with source attribution; never silently averaged
+DISC_02,Reported daily citywide water supply,DT Next (06 Dec 2026),1020 MLD (05 Dec 2026),The New Indian Express (30 Nov 2026),~1200 MLD (800 MLD WTPs + 100 MLD Veeranam + backup),Preserved as separate dated observations; user selects scenario basis
+DISC_03,Installed treatment capacity vs actual output,TNUFIP IEE Report,1494 MLD installed capacity,TNIDB Project Document,1015 MLD actual/baseline distribution,Model treats 1494 MLD as upper plant ceiling and 1015 MLD as baseline output
+DISC_04,Planned contingency vs confirmed supply,Deccan Chronicle (11 Dec 2026),+215 MLD planned external sources,Baseline Operating Supply,0 MLD confirmed in baseline,Modeled strictly as toggleable planned_external_supply_enabled scenario
+DISC_05,District vs GCC/CMWSSB geography,UDISE+ Education Records,2091 schools / 1122516 students (Chennai District),TNIDB / GCC Service Area,15 GCC Zones / 426 sq km / 7.4M pop ref,Retains district metadata and flags boundary mismatch explicitly
+DISC_06,Industrial estates outside core city,CMWSSB TTRO Reports,Manali / Sriperumbudur / Oragadam / Irungattukottai,Scope A GCC Core Boundary,15 GCC Zones only,Separated into optional Scope B wider metropolitan/industrial configuration
+DISC_07,Tariffs vs demand volumes,CMWSSB Tariff Portal,Domestic/commercial/institutional slab rates,Sector Water Demand,MLD physical consumption,Tariffs excluded from demand estimation (cost/affordability context only)
+DISC_08,School counts vs water demand,OpenIndiaData,2091 recognised schools,Engineering Demand Model,Enrolment x attendance x LPCD + sanitation,Never inferred from school count alone
+DISC_09,Historical vs current storage,CMWSSB CMS Portal,11062.20 MCFT (18/02/2025),DT Next Dec 2026 Report,4829.48 MCFT (05/12/2026),2025 portal table strictly tagged historical; never displayed as live 2026 reading

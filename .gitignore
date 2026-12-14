@@ -1,0 +1,19 @@
+# Python / Environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated experiment caches / logs (keep tracked sample summaries if small)
+*.log
+.streamlit/secrets.toml

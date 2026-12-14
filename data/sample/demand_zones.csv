@@ -1,0 +1,4 @@
+id,name,zone_type,essential_demand_mld,other_demand_mld,agri_demand_mld,min_essential_service_ratio,unit,provenance,source_name,observation_date,notes
+Z1,North Chennai Residential-Industrial,urban,20.0,10.0,0.0,0.0,MLD,synthetic,AquaQ Chennai Sample Dataset,2026-12-13,Illustrative urban zone with essential and other demand
+Z2,Central Chennai Core,urban,20.0,0.0,0.0,0.0,MLD,synthetic,AquaQ Chennai Sample Dataset,2026-12-13,Illustrative central residential demand
+Z3,South Chennai Urban,urban,10.0,0.0,0.0,0.0,MLD,synthetic,AquaQ Chennai Sample Dataset,2026-12-13,Illustrative southern zone

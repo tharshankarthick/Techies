@@ -1,0 +1,7 @@
+reservoir_name,full_tank_level_ft,full_capacity_mcft,current_level_ft,storage_mcft,storage_pct,inflow_cusecs,outflow_cusecs,rainfall_mm,last_year_storage_mcft,observation_date,source_name,source_url,provenance,notes
+Poondi,140.00,3231.00,139.48,2976.00,92.11,0.00,297.00,0.00,2652.00,2025-02-18,CMWSSB Lake Level Portal,https://cmwssb-dev.interlaceindia.com/cmwssb_cms_gigw/lake-level,observed,Dash '-' in inflow interpreted as 0.00 cusecs
+Cholavaram,65.50,1081.00,49.92,140.00,12.95,0.00,20.00,0.00,759.00,2025-02-18,CMWSSB Lake Level Portal,https://cmwssb-dev.interlaceindia.com/cmwssb_cms_gigw/lake-level,observed,Dash '-' in inflow interpreted as 0.00 cusecs
+Puzhal (Red Hills),50.20,3300.00,49.54,3123.00,94.64,35.00,209.00,0.00,2438.00,2025-02-18,CMWSSB Lake Level Portal,https://cmwssb-dev.interlaceindia.com/cmwssb_cms_gigw/lake-level,observed,Direct table observation
+Kannankottai Thervoy Kandigai,115.35,500.00,114.13,458.00,91.60,0.00,15.00,0.00,480.00,2025-02-18,CMWSSB Lake Level Portal,https://cmwssb-dev.interlaceindia.com/cmwssb_cms_gigw/lake-level,observed,Dash '-' in inflow interpreted as 0.00 cusecs
+Chembarambakkam,85.40,3645.00,84.44,3387.00,92.92,280.00,133.00,0.00,3059.00,2025-02-18,CMWSSB Lake Level Portal,https://cmwssb-dev.interlaceindia.com/cmwssb_cms_gigw/lake-level,observed,Direct table observation
+Veeranam,47.50,1465.00,45.50,978.20,66.77,0.00,74.00,0.00,81.00,2025-02-18,CMWSSB Lake Level Portal,https://cmwssb-dev.interlaceindia.com/cmwssb_cms_gigw/lake-level,observed,External feeder tank reported on CMWSSB portal

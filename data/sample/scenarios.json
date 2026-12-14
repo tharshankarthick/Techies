@@ -1,0 +1,19 @@
+{
+  "metadata": {
+    "project": "AquaQ",
+    "provenance": "synthetic",
+    "description": "10 reproducible scarcity, demand-shift, and disruption scenarios derived from the sample Chennai demonstration network."
+  },
+  "scenarios": [
+    {"id": "01_normal_surplus", "name": "1. Normal Supply & Demand (Surplus)", "supply_mult": 1.5, "essential_mult": 1.0, "other_mult": 1.0, "disabled_edges": [], "edge_cap_mult": 1.5, "fairness_policy": "fairness_aware"},
+    {"id": "02_moderate_scarcity", "name": "2. Moderate Water Scarcity", "supply_mult": 1.0, "essential_mult": 1.0, "other_mult": 1.0, "disabled_edges": [], "edge_cap_mult": 1.0, "fairness_policy": "fairness_aware"},
+    {"id": "03_severe_scarcity", "name": "3. Severe Water Scarcity", "supply_mult": 0.5, "essential_mult": 1.0, "other_mult": 1.0, "disabled_edges": [], "edge_cap_mult": 1.0, "fairness_policy": "fairness_aware"},
+    {"id": "04_increased_essential", "name": "4. Increased Essential Household Demand", "supply_mult": 1.0, "essential_mult": 1.5, "other_mult": 1.0, "disabled_edges": [], "edge_cap_mult": 1.5, "fairness_policy": "fairness_aware"},
+    {"id": "05_increased_other", "name": "5. Increased Non-Essential Demand", "supply_mult": 1.0, "essential_mult": 1.0, "other_mult": 2.0, "disabled_edges": [], "edge_cap_mult": 1.0, "fairness_policy": "fairness_aware"},
+    {"id": "06_single_source_drop", "name": "6. Reduced Supply at Source S1 (-50%)", "source_overrides": {"S1": 10.0}, "essential_mult": 1.0, "other_mult": 1.0, "disabled_edges": [], "edge_cap_mult": 1.0, "fairness_policy": "fairness_aware"},
+    {"id": "07_disabled_connection", "name": "7. Disabled Primary Connection (E1 Offline)", "supply_mult": 1.0, "essential_mult": 1.0, "other_mult": 1.0, "disabled_edges": ["E1"], "edge_cap_mult": 1.0, "fairness_policy": "fairness_aware"},
+    {"id": "08_reduced_pipe_capacity", "name": "8. Reduced Pipeline Capacity (50%)", "supply_mult": 1.0, "essential_mult": 1.0, "other_mult": 1.0, "disabled_edges": [], "edge_cap_mult": 0.5, "fairness_policy": "fairness_aware"},
+    {"id": "09_efficiency_policy", "name": "9. Efficiency-First Policy Comparison", "supply_mult": 1.0, "essential_mult": 1.0, "other_mult": 1.0, "disabled_edges": [], "edge_cap_mult": 1.0, "fairness_policy": "efficiency_first"},
+    {"id": "10_unavoidable_infeasible_floor", "name": "10. Unsatisfiable Hard Minimum Essential Floor", "supply_mult": 1.0, "essential_mult": 1.0, "other_mult": 1.0, "disabled_edges": [], "edge_cap_mult": 1.0, "min_essential_service_ratio": 1.0, "fairness_policy": "fairness_aware"}
+  ]
+}

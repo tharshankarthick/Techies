@@ -1,0 +1,523 @@
+{
+  "WARNING": "2026 values are MODEL ESTIMATES (a climatological baseline), NOT verified reservoir measurements. Actual 2026 rainfall, inflows, releases and operations are unknown to this model.",
+  "generated_on": "2026-12-13",
+  "source_files": {
+    "chennai_reservoir_levels.csv": {
+      "sha256": "3b4b6f2f53b5db20513d2829c2dba265c5738a55bf0c8eade51e0e2d5cfeaef7"
+    },
+    "chennai_reservoir_rainfall.csv": {
+      "sha256": "34a4f56d5f91cad4a3b71cef5e69485dffcdcb8ba3ea38d29e506f0624d73376"
+    }
+  },
+  "verified_historical_range": {
+    "first": "2004-01-01",
+    "last": "2020-12-03",
+    "rows": 6182,
+    "missing_calendar_dates": 0,
+    "duplicate_dates": 0
+  },
+  "forecast_target_period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31",
+    "days": 365
+  },
+  "unobserved_gap": {
+    "start": "2020-12-04",
+    "end": "2025-12-31",
+    "status": "ESTIMATED_GAP",
+    "note": "Model-generated; not recorded levels."
+  },
+  "selected_model": {
+    "configuration": {
+      "name": "climatology_mean",
+      "statistic": "mean",
+      "half_window_days": 7,
+      "interval": "empirical pooled quantiles across training years"
+    },
+    "selection_protocol": "gap6y",
+    "selection_rule": "lowest mean MAE ratio vs seasonal-naive across reservoirs; models whose raw backtest outputs left [0, capacity] or failed any fold are ineligible",
+    "ranking": [
+      {
+        "Model_Name": "climatology_mean",
+        "mean_mae_ratio": 0.7953858880549198,
+        "mean_mae": 698.3874431929437,
+        "out_of_bounds_days": 0,
+        "failed_folds": 0,
+        "eligible": true
+      },
+      {
+        "Model_Name": "constant_mean",
+        "mean_mae_ratio": 0.8723243930556084,
+        "mean_mae": 752.5209507442582,
+        "out_of_bounds_days": 0,
+        "failed_folds": 0,
+        "eligible": true
+      },
+      {
+        "Model_Name": "climatology_median",
+        "mean_mae_ratio": 0.902777510888253,
+        "mean_mae": 819.9361580664295,
+        "out_of_bounds_days": 0,
+        "failed_folds": 0,
+        "eligible": true
+      },
+      {
+        "Model_Name": "sarima_monthly",
+        "mean_mae_ratio": 0.9541589740246278,
+        "mean_mae": 842.7995268796694,
+        "out_of_bounds_days": 0,
+        "failed_folds": 0,
+        "eligible": true
+      },
+      {
+        "Model_Name": "ets_monthly_damped",
+        "mean_mae_ratio": 0.9683477422253081,
+        "mean_mae": 876.6739856364616,
+        "out_of_bounds_days": 2255,
+        "failed_folds": 0,
+        "eligible": false
+      },
+      {
+        "Model_Name": "seasonal_naive_last_year",
+        "mean_mae_ratio": 1.0,
+        "mean_mae": 903.6403113879004,
+        "out_of_bounds_days": 0,
+        "failed_folds": 0,
+        "eligible": true
+      }
+    ]
+  },
+  "training_period": {
+    "final_model": "2004-01-01 to 2020-12-03",
+    "backtest_protocols": {
+      "gap6y": {
+        "description": "train through 3-Dec of origin year, predict calendar year origin+6",
+        "origin_years": [
+          2008,
+          2009,
+          2010,
+          2011,
+          2012,
+          2013,
+          2014
+        ]
+      },
+      "next_year": {
+        "description": "train through 3-Dec of origin year, predict calendar year origin+1",
+        "origin_years": [
+          2007,
+          2008,
+          2009,
+          2010,
+          2011,
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ]
+      }
+    }
+  },
+  "validation_note": "Rolling-origin chronological backtests only; no shuffling. No separate hold-out beyond the folds.",
+  "preprocessing": [
+    "Dates parsed with explicit DD-MM-YYYY; sorted; reindexed to complete daily calendar",
+    "No imputation, interpolation, clipping or zero-filling of historical values",
+    "Large one-day jumps flagged but retained (real monsoon events, e.g. Dec 2015)",
+    "Raw files copied unchanged to data/raw (SHA-256 recorded)",
+    "Output dates are ISO YYYY-MM-DD"
+  ],
+  "data_quality": {
+    "levels": {
+      "rows": 6182,
+      "first_date": "2004-01-01",
+      "last_date": "2020-12-03",
+      "is_sorted": true,
+      "duplicate_dates": 0,
+      "missing_calendar_dates": 0,
+      "nan_counts": {
+        "POONDI": 0,
+        "CHOLAVARAM": 0,
+        "REDHILLS": 0,
+        "CHEMBARAMBAKKAM": 0
+      },
+      "negative_counts": {
+        "POONDI": 0,
+        "CHOLAVARAM": 0,
+        "REDHILLS": 0,
+        "CHEMBARAMBAKKAM": 0
+      },
+      "zero_value_days": {
+        "POONDI": 0,
+        "CHOLAVARAM": 1207,
+        "REDHILLS": 206,
+        "CHEMBARAMBAKKAM": 424
+      },
+      "min": {
+        "POONDI": 0.9,
+        "CHOLAVARAM": 0.0,
+        "REDHILLS": 0.0,
+        "CHEMBARAMBAKKAM": 0.0
+      },
+      "max": {
+        "POONDI": 3231.0,
+        "CHOLAVARAM": 896.0,
+        "REDHILLS": 3300.0,
+        "CHEMBARAMBAKKAM": 3396.0
+      },
+      "days_above_documented_capacity": {
+        "POONDI": 0,
+        "CHOLAVARAM": 0,
+        "REDHILLS": 0,
+        "CHEMBARAMBAKKAM": 0
+      },
+      "flagged_spikes_retained": {
+        "POONDI": {
+          "n_flagged_daily_jumps": 6,
+          "largest_jump_mcft": 2944.0,
+          "largest_jump_date": "2015-01-18",
+          "dates_retained": [
+            "2005-01-06",
+            "2005-01-07",
+            "2005-06-10",
+            "2005-06-13",
+            "2015-01-17",
+            "2015-01-18"
+          ]
+        },
+        "CHOLAVARAM": {
+          "n_flagged_daily_jumps": 10,
+          "largest_jump_mcft": 697.0,
+          "largest_jump_date": "2005-01-07",
+          "dates_retained": [
+            "2005-01-06",
+            "2005-01-07",
+            "2005-06-10",
+            "2005-06-13",
+            "2007-10-17",
+            "2007-10-18",
+            "2015-01-17",
+            "2015-01-18",
+            "2017-01-05",
+            "2017-01-06"
+          ]
+        },
+        "REDHILLS": {
+          "n_flagged_daily_jumps": 6,
+          "largest_jump_mcft": 2007.0,
+          "largest_jump_date": "2005-01-06",
+          "dates_retained": [
+            "2005-01-06",
+            "2005-01-07",
+            "2015-01-17",
+            "2015-01-18",
+            "2017-01-05",
+            "2017-01-06"
+          ]
+        },
+        "CHEMBARAMBAKKAM": {
+          "n_flagged_daily_jumps": 8,
+          "largest_jump_mcft": 2596.0,
+          "largest_jump_date": "2005-01-07",
+          "dates_retained": [
+            "2005-01-06",
+            "2005-01-07",
+            "2005-06-10",
+            "2005-06-13",
+            "2015-01-17",
+            "2015-01-18",
+            "2017-01-05",
+            "2017-01-06"
+          ]
+        }
+      }
+    },
+    "rainfall": {
+      "rows": 6182,
+      "first_date": "2004-01-01",
+      "last_date": "2020-12-03",
+      "is_sorted": true,
+      "duplicate_dates": 0,
+      "missing_calendar_dates": 0,
+      "nan_counts": {
+        "POONDI": 0,
+        "CHOLAVARAM": 0,
+        "REDHILLS": 0,
+        "CHEMBARAMBAKKAM": 0
+      },
+      "negative_counts": {
+        "POONDI": 0,
+        "CHOLAVARAM": 0,
+        "REDHILLS": 0,
+        "CHEMBARAMBAKKAM": 0
+      },
+      "zero_value_days": {
+        "POONDI": 4924,
+        "CHOLAVARAM": 5062,
+        "REDHILLS": 4983,
+        "CHEMBARAMBAKKAM": 5008
+      },
+      "min": {
+        "POONDI": 0.0,
+        "CHOLAVARAM": 0.0,
+        "REDHILLS": 0.0,
+        "CHEMBARAMBAKKAM": 0.0
+      },
+      "max": {
+        "POONDI": 300.0,
+        "CHOLAVARAM": 293.0,
+        "REDHILLS": 320.0,
+        "CHEMBARAMBAKKAM": 475.0
+      },
+      "days_above_extreme_rain_threshold": {
+        "POONDI": 2,
+        "CHOLAVARAM": 2,
+        "REDHILLS": 4,
+        "CHEMBARAMBAKKAM": 6
+      },
+      "rain_zero_fraction": {
+        "POONDI": 0.7965059851180848,
+        "CHOLAVARAM": 0.8188288579747655,
+        "REDHILLS": 0.806049822064057,
+        "CHEMBARAMBAKKAM": 0.8100938207699774
+      }
+    }
+  },
+  "external_data": {
+    "searched": [
+      "opencity.in Chennai lake levels dataset",
+      "Tamil Nadu TN-SMART daily reservoir bulletins",
+      "news reports of reservoir storage (DT Next)"
+    ],
+    "retrieval_date": "2026-12-13",
+    "used_for_training": false,
+    "used_for": [
+      "unit verification",
+      "physical capacity bounds",
+      "post-hoc spot checks"
+    ],
+    "sources": [
+      {
+        "url": "https://data.opencity.in/dataset/chennai-lake-leves-since-2003",
+        "used_for": "unit statement: 'The levels are in mcft'; monthly data only, publisher not named"
+      },
+      {
+        "url": "https://beta-tnsmart.rimes.int/DATA/Rainfall/daily_reservoir/reservoir_20-01-2025.pdf",
+        "used_for": "storage capacities (MCFT) and cross-check of units"
+      },
+      {
+        "url": "https://www.dtnext.in/news/chennai/water-storage-in-chennai-reservoirs-drops-below-50",
+        "used_for": "single 2026 snapshot (page stamp 18 Jun 2026)"
+      }
+    ],
+    "obtained_2021_2026_continuous_series": false,
+    "obtained_2026_rainfall": false,
+    "note": "Only isolated snapshots were found; no continuous verified 2021-2026 level or rainfall series was obtained. Fetched figures came through a summarising tool and should be re-verified against the original documents before being relied on."
+  },
+  "external_spot_check": [
+    {
+      "Date": "2025-01-20",
+      "Reservoir": "POONDI",
+      "Level_mcft": 3231,
+      "Source_URL": "https://beta-tnsmart.rimes.int/DATA/Rainfall/daily_reservoir/reservoir_20-01-2025.pdf",
+      "Retrieved": "2026-12-13",
+      "Extraction_Note": "TN-SMART bulletin dated 20-01-2025; table read through a summarising fetch tool, not parsed locally; verify against the PDF",
+      "Model_Estimate": 1749.9631372549018,
+      "Estimate_Lower": 151.39999999999995,
+      "Estimate_Upper": 3228.2,
+      "Error_Estimate_minus_Reported": -1481.0368627450982,
+      "Reported_Inside_Interval": false,
+      "Model_Data_Status": "ESTIMATED_GAP"
+    },
+    {
+      "Date": "2025-01-20",
+      "Reservoir": "REDHILLS",
+      "Level_mcft": 3171,
+      "Source_URL": "https://beta-tnsmart.rimes.int/DATA/Rainfall/daily_reservoir/reservoir_20-01-2025.pdf",
+      "Retrieved": "2026-12-13",
+      "Extraction_Note": "as above",
+      "Model_Estimate": 2092.788235294118,
+      "Estimate_Lower": 341.4,
+      "Estimate_Upper": 3130.7999999999997,
+      "Error_Estimate_minus_Reported": -1078.2117647058822,
+      "Reported_Inside_Interval": false,
+      "Model_Data_Status": "ESTIMATED_GAP"
+    },
+    {
+      "Date": "2025-01-20",
+      "Reservoir": "CHOLAVARAM",
+      "Level_mcft": 366,
+      "Source_URL": "https://beta-tnsmart.rimes.int/DATA/Rainfall/daily_reservoir/reservoir_20-01-2025.pdf",
+      "Retrieved": "2026-12-13",
+      "Extraction_Note": "as above",
+      "Model_Estimate": 423.15686274509807,
+      "Estimate_Lower": 48.0,
+      "Estimate_Upper": 878.6,
+      "Error_Estimate_minus_Reported": 57.15686274509807,
+      "Reported_Inside_Interval": true,
+      "Model_Data_Status": "ESTIMATED_GAP"
+    },
+    {
+      "Date": "2025-01-20",
+      "Reservoir": "CHEMBARAMBAKKAM",
+      "Level_mcft": 3335,
+      "Source_URL": "https://beta-tnsmart.rimes.int/DATA/Rainfall/daily_reservoir/reservoir_20-01-2025.pdf",
+      "Retrieved": "2026-12-13",
+      "Extraction_Note": "as above",
+      "Model_Estimate": 1732.2274509803922,
+      "Estimate_Lower": 69.79999999999998,
+      "Estimate_Upper": 3030.6,
+      "Error_Estimate_minus_Reported": -1602.7725490196078,
+      "Reported_Inside_Interval": false,
+      "Model_Data_Status": "ESTIMATED_GAP"
+    },
+    {
+      "Date": "2026-06-18",
+      "Reservoir": "POONDI",
+      "Level_mcft": 1088,
+      "Source_URL": "https://www.dtnext.in/news/chennai/water-storage-in-chennai-reservoirs-drops-below-50",
+      "Retrieved": "2026-12-13",
+      "Extraction_Note": "News article (page stamp 'updated 18 Jun 2026'); 1.088 tmcft; figures via summarising fetch tool; article date not independently verified",
+      "Model_Estimate": 664.3870588235294,
+      "Estimate_Lower": 20.0,
+      "Estimate_Upper": 1827.3999999999999,
+      "Error_Estimate_minus_Reported": -423.6129411764706,
+      "Reported_Inside_Interval": true,
+      "Model_Data_Status": "ESTIMATED"
+    },
+    {
+      "Date": "2026-06-18",
+      "Reservoir": "REDHILLS",
+      "Level_mcft": 1647,
+      "Source_URL": "https://www.dtnext.in/news/chennai/water-storage-in-chennai-reservoirs-drops-below-50",
+      "Retrieved": "2026-12-13",
+      "Extraction_Note": "article lists 'Puzhal' (= Red Hills); 1.647 tmcft",
+      "Model_Estimate": 1349.3764705882354,
+      "Estimate_Lower": 79.99999999999997,
+      "Estimate_Upper": 2545.6,
+      "Error_Estimate_minus_Reported": -297.6235294117646,
+      "Reported_Inside_Interval": true,
+      "Model_Data_Status": "ESTIMATED"
+    },
+    {
+      "Date": "2026-06-18",
+      "Reservoir": "CHOLAVARAM",
+      "Level_mcft": 84,
+      "Source_URL": "https://www.dtnext.in/news/chennai/water-storage-in-chennai-reservoirs-drops-below-50",
+      "Retrieved": "2026-12-13",
+      "Extraction_Note": "84 mcft as printed",
+      "Model_Estimate": 95.3529411764706,
+      "Estimate_Lower": 0.0,
+      "Estimate_Upper": 400.79999999999995,
+      "Error_Estimate_minus_Reported": 11.352941176470594,
+      "Reported_Inside_Interval": true,
+      "Model_Data_Status": "ESTIMATED"
+    },
+    {
+      "Date": "2026-06-18",
+      "Reservoir": "CHEMBARAMBAKKAM",
+      "Level_mcft": 2944,
+      "Source_URL": "https://www.dtnext.in/news/chennai/water-storage-in-chennai-reservoirs-drops-below-50",
+      "Retrieved": "2026-12-13",
+      "Extraction_Note": "2.944 tmcft",
+      "Model_Estimate": 1151.4745098039216,
+      "Estimate_Lower": 1.0,
+      "Estimate_Upper": 2062.0,
+      "Error_Estimate_minus_Reported": -1792.5254901960784,
+      "Reported_Inside_Interval": false,
+      "Model_Data_Status": "ESTIMATED"
+    }
+  ],
+  "units": {
+    "levels": "MCFT (million cubic feet of storage)",
+    "levels_verification": "VERIFIED by two external sources (opencity.in statement; TN-SMART table whose storage capacities 3231/3300/3645 match the dataset maxima). The source CSV itself carries no unit metadata.",
+    "rainfall": "UNKNOWN - no metadata in file; mm/day is plausible but unverified. Rainfall was not used by the model.",
+    "capacity_mcft_used_as_bounds": {
+      "POONDI": 3231.0,
+      "CHOLAVARAM": 1081.0,
+      "REDHILLS": 3300.0,
+      "CHEMBARAMBAKKAM": 3645.0
+    }
+  },
+  "random_seed": 42,
+  "random_seed_note": "Final model is deterministic; seed is set for completeness only.",
+  "rainfall_2026": "NOT GENERATED. No verified 2026 rainfall observations or forecast were obtained, and the selected model does not use rainfall, so no rainfall file was written (synthetic rainfall would be misleading).",
+  "anomaly_persistence": {
+    "30": 0.905,
+    "90": 0.695,
+    "180": 0.487,
+    "365": 0.253,
+    "730": 0.222,
+    "1855": -0.095,
+    "2220": -0.348
+  },
+  "evaluation": {
+    "selected_model_gap6y": [
+      {
+        "Reservoir": "CHEMBARAMBAKKAM",
+        "Backtest_Period": "2014-01-01 to 2020-12-03",
+        "N_Folds": 7,
+        "MAE": 853.8902641517508,
+        "RMSE": 989.5662082348149,
+        "Bias": 503.27386156068525,
+        "MAE_Ratio_vs_Seasonal_Naive": 0.764236680114288,
+        "PI_Coverage": 0.7710557532621589,
+        "Mean_PI_Width": 2351.7901937524716
+      },
+      {
+        "Reservoir": "CHOLAVARAM",
+        "Backtest_Period": "2014-01-01 to 2020-12-03",
+        "N_Folds": 7,
+        "MAE": 215.85886614356144,
+        "RMSE": 264.1336837550949,
+        "Bias": 208.58452183156177,
+        "MAE_Ratio_vs_Seasonal_Naive": 0.8832814470487833,
+        "PI_Coverage": 0.9173586397785686,
+        "Mean_PI_Width": 573.363661526295
+      },
+      {
+        "Reservoir": "POONDI",
+        "Backtest_Period": "2014-01-01 to 2020-12-03",
+        "N_Folds": 7,
+        "MAE": 875.385765107086,
+        "RMSE": 1043.2931842427204,
+        "Bias": 785.8664553133434,
+        "MAE_Ratio_vs_Seasonal_Naive": 0.7348154771597101,
+        "PI_Coverage": 0.8710952945828391,
+        "Mean_PI_Width": 2188.8863123764336
+      },
+      {
+        "Reservoir": "REDHILLS",
+        "Backtest_Period": "2014-01-01 to 2020-12-03",
+        "N_Folds": 7,
+        "MAE": 848.4148773693767,
+        "RMSE": 1002.8254886056986,
+        "Bias": 555.8102478772461,
+        "MAE_Ratio_vs_Seasonal_Naive": 0.799209947896898,
+        "PI_Coverage": 0.7394226967180704,
+        "Mean_PI_Width": 2193.144654013444
+      }
+    ],
+    "full_table": "results/forecast_model_evaluation.csv"
+  },
+  "assumptions_and_limitations": [
+    "At a 5-6 year horizon the only defensible skill is climatological seasonality; year-specific weather is unpredictable.",
+    "The same seasonal profile is repeated for every gap year and for 2026; real 2021-2025 events (e.g. floods, record fills) are not represented.",
+    "Intervals are empirical year-to-year spread (nominal 80%); realised backtest coverage is in the evaluation CSV and may be below nominal.",
+    "Backtest has only 7 deployment-matched folds (targets 2014-2020), so rankings are noisy.",
+    "Climatological mean is smooth and will not reproduce the abrupt monsoon fill/drawdown of any individual year.",
+    "Reservoir operations (releases, Krishna-water transfers, desalination, desilting, capacity changes, e.g. Cholavaram) change over time and are not modelled.",
+    "Storage is not allocatable supply; see interface.missing_inputs_for_allocation()."
+  ],
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.9.1"
+  }
+}

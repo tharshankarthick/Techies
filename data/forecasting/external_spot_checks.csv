@@ -1,0 +1,9 @@
+Date,Reservoir,Level_mcft,Source_URL,Retrieved,Extraction_Note
+2025-01-20,POONDI,3231,https://beta-tnsmart.rimes.int/DATA/Rainfall/daily_reservoir/reservoir_20-01-2025.pdf,2026-12-13,"TN-SMART bulletin dated 20-01-2025; table read through a summarising fetch tool, not parsed locally; verify against the PDF"
+2025-01-20,REDHILLS,3171,https://beta-tnsmart.rimes.int/DATA/Rainfall/daily_reservoir/reservoir_20-01-2025.pdf,2026-12-13,"as above"
+2025-01-20,CHOLAVARAM,366,https://beta-tnsmart.rimes.int/DATA/Rainfall/daily_reservoir/reservoir_20-01-2025.pdf,2026-12-13,"as above"
+2025-01-20,CHEMBARAMBAKKAM,3335,https://beta-tnsmart.rimes.int/DATA/Rainfall/daily_reservoir/reservoir_20-01-2025.pdf,2026-12-13,"as above"
+2026-06-18,POONDI,1088,https://www.dtnext.in/news/chennai/water-storage-in-chennai-reservoirs-drops-below-50,2026-12-13,"News article (page stamp 'updated 18 Jun 2026'); 1.088 tmcft; figures via summarising fetch tool; article date not independently verified"
+2026-06-18,REDHILLS,1647,https://www.dtnext.in/news/chennai/water-storage-in-chennai-reservoirs-drops-below-50,2026-12-13,"article lists 'Puzhal' (= Red Hills); 1.647 tmcft"
+2026-06-18,CHOLAVARAM,84,https://www.dtnext.in/news/chennai/water-storage-in-chennai-reservoirs-drops-below-50,2026-12-13,"84 mcft as printed"
+2026-06-18,CHEMBARAMBAKKAM,2944,https://www.dtnext.in/news/chennai/water-storage-in-chennai-reservoirs-drops-below-50,2026-12-13,"2.944 tmcft"

@@ -1,0 +1,9 @@
+supply_id,source_category,quantity_mld,observation_period,observation_date,publication_date,geography,source_id,data_status,notes
+SUP_DTNEXT_TOTAL,Combined citywide supply (pipelines + tankers),1020.0,daily,2026-12-05,2026-12-06,CMWSSB Service Area,SRC_DTNEXT_2026_12_06,reported,Dated DT Next reported citywide supply (36.53% storage context)
+SUP_NIE_TOTAL,Combined citywide supply (reported),1200.0,daily,2026-11-30,2026-11-30,CMWSSB Service Area,SRC_NIE_2026_11_30,reported,Dated NIE report (~800 MLD city WTPs + ~100 MLD Veeranam + backup/desal); kept separate from 1020 MLD
+SUP_TNIDB_RESERVOIRS,City reservoirs,690.0,daily,2024-12-01,2024-12-01,CMWSSB Operational Area (426 sq km),SRC_TNIDB_PROJECT_DOC,reported,TNIDB project-document source breakdown (total 1015 MLD)
+SUP_TNIDB_VEERANAM,Veeranam pipeline (incl. borewells/NLC/Paravanar),163.0,daily,2024-12-01,2024-12-01,CMWSSB Operational Area (426 sq km),SRC_TNIDB_PROJECT_DOC,reported,TNIDB project-document source breakdown
+SUP_TNIDB_DESAL,Minjur / Nemmeli desalination,138.0,daily,2024-12-01,2024-12-01,CMWSSB Operational Area (426 sq km),SRC_TNIDB_PROJECT_DOC,reported,TNIDB project-document source breakdown
+SUP_TNIDB_WELLFIELDS,Well fields,4.0,daily,2024-12-01,2024-12-01,CMWSSB Operational Area (426 sq km),SRC_TNIDB_PROJECT_DOC,reported,TNIDB project-document source breakdown
+SUP_TNIDB_ADDED_GW,Added-area groundwater,20.0,daily,2024-12-01,2024-12-01,CMWSSB Operational Area (426 sq km),SRC_TNIDB_PROJECT_DOC,reported,TNIDB project-document source breakdown
+SUP_DC_CONTINGENCY,Planned external/quarry/borewell contingency,215.0,daily,2026-12-11,2026-12-11,CMWSSB Service Area,SRC_DC_2026_12_11,planned,Planned ramp-up only (not confirmed baseline supply)

@@ -1,0 +1,28 @@
+{
+  "generated_utc": "2026-12-13T16:30:01.793565+00:00",
+  "seed": 42,
+  "reservoir_30d": {
+    "best_model": "Ridge",
+    "split_counts": {
+      "train": 4384,
+      "val": 730,
+      "test": 673
+    }
+  },
+  "ward_ml": {
+    "numeric_wards": 194,
+    "non_numeric_sensors": 4,
+    "best_regressor": "RandomForest",
+    "best_cluster_k": 3,
+    "best_silhouette": 0.4397553131239817,
+    "pca_explained_variance": [
+      0.45208175379339705,
+      0.2184895883584239
+    ]
+  },
+  "kml_gis": {
+    "admin_polygons": 199,
+    "transmission_segments": 5700,
+    "total_transmission_km": 1228.05468982726
+  }
+}

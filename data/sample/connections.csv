@@ -1,0 +1,6 @@
+id,name,source_id,target_id,capacity_mld,cost_per_mld,active,unit,provenance,source_name,observation_date,notes
+E1,S1->Z1,S1,Z1,20.0,1.0,true,MLD,synthetic,AquaQ Chennai Sample Dataset,2026-12-13,Synthetic corridor capacity
+E2,S1->Z2,S1,Z2,20.0,1.2,true,MLD,synthetic,AquaQ Chennai Sample Dataset,2026-12-13,Synthetic corridor capacity
+E3,S2->Z2,S2,Z2,20.0,1.0,true,MLD,synthetic,AquaQ Chennai Sample Dataset,2026-12-13,Synthetic corridor capacity
+E4,S2->Z3,S2,Z3,10.0,1.6,true,MLD,synthetic,AquaQ Chennai Sample Dataset,2026-12-13,Synthetic corridor capacity
+E5,S1->Z3,S1,Z3,10.0,1.9,true,MLD,synthetic,AquaQ Chennai Sample Dataset,2026-12-13,Synthetic corridor capacity
