@@ -221,6 +221,84 @@ def plot_3d_network(problem: HydraQProblem, res: HydraQAllocationResult) -> go.F
     return fig
 
 
+def plot_3d_grouped_bars(
+    df: pd.DataFrame,
+    category_col: str,
+    value_col: str,
+    series_col: str,
+    title: str,
+    colors: dict[str, str] | None = None,
+    value_label: str = "Value",
+) -> go.Figure:
+    """Render a compact, rotatable 3D comparison using values from a tidy dataframe."""
+    colors = colors or {}
+    categories = list(dict.fromkeys(df[category_col].dropna().astype(str)))
+    series = list(dict.fromkeys(df[series_col].dropna().astype(str)))
+    fig = go.Figure()
+    if not categories or not series:
+        fig.update_layout(title=title, height=460)
+        return fig
+
+    bar_width, bar_depth = 0.29, 0.24
+    max_value = max(0.0, float(pd.to_numeric(df[value_col], errors="coerce").fillna(0).max()))
+    for group_index, name in enumerate(series):
+        color = colors.get(name, px.colors.qualitative.Safe[group_index % len(px.colors.qualitative.Safe)])
+        fig.add_trace(go.Scatter3d(
+            x=[None], y=[None], z=[None], mode="markers", name=name,
+            marker={"size": 8, "color": color}, hoverinfo="skip",
+        ))
+        rows = df[df[series_col].astype(str) == name]
+        for row in rows.to_dict("records"):
+            category = str(row[category_col])
+            if category not in categories:
+                continue
+            try:
+                value = max(0.0, float(row[value_col]))
+            except (TypeError, ValueError):
+                continue
+            category_index = categories.index(category)
+            group_offset = (group_index - (len(series) - 1) / 2) * 0.34
+            x_center, y_center = category_index + group_offset, group_index * 0.38
+            x0, x1 = x_center - bar_width / 2, x_center + bar_width / 2
+            y0, y1 = y_center - bar_depth / 2, y_center + bar_depth / 2
+            # A 12-triangle mesh gives each comparison a solid, shaded 3D column.
+            vertices = [
+                (x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0),
+                (x0, y0, value), (x1, y0, value), (x1, y1, value), (x0, y1, value),
+            ]
+            faces = [(0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6),
+                     (3, 0, 4), (3, 4, 7), (4, 5, 6), (4, 6, 7), (0, 2, 1), (0, 3, 2)]
+            fig.add_trace(go.Mesh3d(
+                x=[v[0] for v in vertices], y=[v[1] for v in vertices], z=[v[2] for v in vertices],
+                i=[f[0] for f in faces], j=[f[1] for f in faces], k=[f[2] for f in faces],
+                color=color, opacity=0.92, flatshading=True, hoverinfo="skip", showlegend=False,
+                lighting={"ambient": 0.62, "diffuse": 0.78, "specular": 0.24, "roughness": 0.55},
+            ))
+            fig.add_trace(go.Scatter3d(
+                x=[x_center], y=[y_center], z=[value], mode="markers", showlegend=False,
+                marker={"size": 4, "color": color, "line": {"color": "white", "width": 1}},
+                customdata=[[category, name, value]],
+                hovertemplate=f"%{{customdata[0]}}<br>%{{customdata[1]}}<br>{value_label}: %{{customdata[2]:,.1f}}<extra></extra>",
+            ))
+
+    fig.update_layout(
+        title={"text": title, "x": 0.02, "xanchor": "left", "font": {"size": 17}},
+        height=470, margin={"l": 8, "r": 10, "t": 54, "b": 8},
+        paper_bgcolor="white", plot_bgcolor="white",
+        legend={"orientation": "h", "y": 1.03, "x": 1, "xanchor": "right"},
+        scene={
+            "xaxis": {"title": "", "tickmode": "array", "tickvals": list(range(len(categories))), "ticktext": categories,
+                      "range": [-0.7, len(categories) - 0.3], "showbackground": False, "gridcolor": "#DCE5E8", "zerolinecolor": "#CBD5E1"},
+            "yaxis": {"title": "", "showticklabels": False, "showbackground": False, "gridcolor": "#EDF2F4", "zeroline": False},
+            "zaxis": {"title": value_label, "rangemode": "tozero", "range": [0, max_value * 1.18 if max_value else 1],
+                      "showbackground": False, "gridcolor": "#DCE5E8", "zerolinecolor": "#CBD5E1"},
+            "aspectmode": "manual", "aspectratio": {"x": 1.8, "y": 0.85, "z": 0.9},
+            "camera": {"eye": {"x": 1.65, "y": 1.65, "z": 1.2}},
+        },
+    )
+    return fig
+
+
 def plot_sector_allocation_bars(sec_df: pd.DataFrame, title: str = "Sector Allocation vs Shortage (MLD)") -> go.Figure:
     melted = sec_df.melt(
         id_vars=["Sector"],
@@ -228,18 +306,12 @@ def plot_sector_allocation_bars(sec_df: pd.DataFrame, title: str = "Sector Alloc
         var_name="Category",
         value_name="MLD",
     )
-    fig = px.bar(
-        melted,
-        x="Sector",
-        y="MLD",
-        color="Category",
-        barmode="stack",
-        title=title,
-        color_discrete_map={
+    return plot_3d_grouped_bars(
+        melted, "Sector", "MLD", "Category", title,
+        colors={
             "Potable Served (MLD)": "#0369A1",
             "Non-Potable TTRO Served (MLD)": "#0D9488",
             "Shortage (MLD)": "#DC2626",
         },
+        value_label="MLD",
     )
-    fig.update_layout(height=340, margin=dict(l=12, r=12, t=42, b=12), plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
-    return fig

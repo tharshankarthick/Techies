@@ -26,7 +26,7 @@ from hydraq.models.policy_baselines import (
     solve_proportional_baseline,
 )
 from hydraq.models.scenario_engine import SCENARIO_DEFINITIONS, build_hydraq_problem
-from hydraq.models.water_network import QUALITY_COMPATIBILITY_MATRIX, ScopeMode
+from hydraq.models.water_network import QUALITY_COMPATIBILITY_MATRIX, SECTOR_LABELS, ScopeMode
 from hydraq.quantum.exact_solver import (
     solve_subproblem_classical_cpsat,
     solve_subproblem_exact_enumeration,
@@ -36,8 +36,8 @@ from hydraq.quantum.qaoa_solver import solve_subproblem_qaoa
 from hydraq.quantum.qubo_builder import build_hydraq_qubo
 from hydraq.quantum.subproblem import build_quantum_subproblem
 from hydraq.ui_charts import (
+    plot_3d_grouped_bars,
     plot_3d_network,
-    plot_schematic_network,
     plot_sector_allocation_bars,
     sector_breakdown_df,
     zone_breakdown_df,
@@ -359,7 +359,7 @@ def main() -> None:
             col_l, col_r = st.columns([1.3, 1.0])
             with col_l:
                 sec_df = sector_breakdown_df(problem, cp_res)
-                st.plotly_chart(plot_sector_allocation_bars(sec_df, "Allocation & Quality Split by Sector (MLD)"), width="stretch")
+                st.plotly_chart(plot_sector_allocation_bars(sec_df, "Allocation & Quality Split by Sector (MLD)"), width="stretch", alt="Potable supply, reused non-potable water, and shortage by sector")
             with col_r:
                 rows = []
                 for lbl, r_obj, st_badge in [
@@ -559,7 +559,8 @@ def main() -> None:
                     {"label": "CRITICAL SHORTAGE", "value": f"{fm.total_critical_shortage_mld:,.1f}", "unit": "MLD", "sub": f"Coverage: {fm.critical_coverage_pct:.1f}%", "dot_color": "#10B981" if fm.total_critical_shortage_mld == 0 else "#DC2626", "badge": "VERIFIED"},
                 ]
             )
-            st.plotly_chart(plot_schematic_network(problem, cp_res), width="stretch")
+            st.plotly_chart(plot_3d_network(problem, cp_res), width="stretch", alt="Interactive 3D allocation network showing active source flows and zone service")
+            st.caption("Drag to rotate the network. Hover over a source, zone, or pipeline for its solved values.")
 
             c1, c2 = st.columns(2)
             with c1:
@@ -678,10 +679,18 @@ def main() -> None:
 
             b_sec = sector_breakdown_df(base_prob, base_cp)[["Sector", "Service (%)"]].assign(Case="Baseline")
             a_sec = sector_breakdown_df(problem, cp_res)[["Sector", "Service (%)"]].assign(Case="Active Scenario")
+            scenario_comparison = pd.concat([b_sec, a_sec], ignore_index=True)
             st.plotly_chart(
-                px.bar(pd.concat([b_sec, a_sec]), x="Sector", y="Service (%)", color="Case", barmode="group", title="Sector Service Coverage: Baseline vs Active Scenario", color_discrete_map={"Baseline": "#94A3B8", "Active Scenario": "#0F766E"}),
+                plot_3d_grouped_bars(
+                    scenario_comparison, "Sector", "Service (%)", "Case",
+                    "Sector Service Coverage: Baseline vs Active Scenario",
+                    colors={"Baseline": "#94A3B8", "Active Scenario": "#0F766E"},
+                    value_label="Service (%)",
+                ),
                 width="stretch",
+                alt="Baseline and active scenario service coverage by sector",
             )
+            st.caption("Drag to rotate · Hover over a column to read its exact service percentage.")
         else:
             st.error("Scenario infeasible under strict hard floors; uncheck 'Strict Hard Critical Floors' on Allocation model to inspect deficit breakdown.")
 
@@ -717,7 +726,7 @@ def main() -> None:
             )
             for sec, rat in rf.sector_service_ratios.items():
                 if rat is not None:
-                    sec_cmp_rows.append({"Policy": lbl, "Sector": sec, "Service (%)": round(rat * 100, 1)})
+                    sec_cmp_rows.append({"Policy": lbl, "Sector": SECTOR_LABELS.get(sec, sec.replace("_", " ").title()), "Service (%)": round(rat * 100, 1)})
 
         render_register_card(
             "POLICY MATRIX",
@@ -726,9 +735,20 @@ def main() -> None:
             pol_rows,
         )
         st.plotly_chart(
-            px.bar(pd.DataFrame(sec_cmp_rows), x="Sector", y="Service (%)", color="Policy", barmode="group", title="Sector Service Coverage by Policy (%)"),
+            plot_3d_grouped_bars(
+                pd.DataFrame(sec_cmp_rows), "Sector", "Service (%)", "Policy",
+                "Sector Service Coverage by Policy (%)",
+                colors={
+                    "Proportional Baseline": "#1675C1",
+                    "Priority-First Heuristic": "#68B9E7",
+                    "OR-Tools CP-SAT Optimised": "#0F766E",
+                },
+                value_label="Service (%)",
+            ),
             width="stretch",
+            alt="Service coverage by sector for proportional, priority-first, and optimized policies",
         )
+        st.caption("Drag to rotate · Hover over a column to compare the exact sector service percentage.")
 
     # ================================================================
     # PAGE 6: QUANTUM LAB
