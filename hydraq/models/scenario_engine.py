@@ -32,6 +32,10 @@ SCENARIO_DEFINITIONS: dict[str, dict[str, str]] = {
         "name": "4. Treatment Plant Disruption (-50% Reservoir WTP Corridor)",
         "description": "Simulates temporary outage/maintenance cutting reservoir WTP output and central/south feeders by 50%.",
     },
+    "pipeline_disruption": {
+        "name": "Pipeline Disruption (North Reservoir Corridor at 35%)",
+        "description": "Simulates a synthetic north-feeder restriction by reducing LNK_RES_N capacity to 35%.",
+    },
     "desalination_disruption": {
         "name": "5. Desalination Plant Outage (-80% Desal Output)",
         "description": "Simulates coastal RO plant shutdown reducing Minjur/Nemmeli output by 80%.",
@@ -149,6 +153,8 @@ def build_hydraq_problem(
         )
         for _, r in b.network_links.iterrows()
     ]
+    if scenario_id == "pipeline_disruption":
+        links = [replace(link, capacity_mld=round(link.capacity_mld * 0.35, 2)) if link.link_id == "LNK_RES_N" else link for link in links]
 
     # Scenario-specific presets
     eff_scope: ScopeMode = scope

@@ -174,6 +174,53 @@ def plot_schematic_network(problem: HydraQProblem, res: HydraQAllocationResult) 
     return fig
 
 
+def plot_3d_network(problem: HydraQProblem, res: HydraQAllocationResult) -> go.Figure:
+    """Show the active model topology and solved flows in schematic 3D coordinates."""
+    sources, zones = problem.active_sources(), problem.active_zones()
+    positions: dict[str, tuple[float, float, float]] = {}
+    for index, source in enumerate(sources):
+        positions[source.source_id] = (-1.3, (index - (len(sources) - 1) / 2) * 0.58, 0.55 if source.quality_class == "treated_nonpotable" else 0.0)
+    for index, zone in enumerate(zones):
+        positions[zone.zone_id] = (1.3, (index - (len(zones) - 1) / 2) * 0.58, (index % 2) * 0.45)
+
+    fig = go.Figure()
+    for link in problem.active_links():
+        if link.from_node not in positions or link.to_node not in positions:
+            continue
+        start, end = positions[link.from_node], positions[link.to_node]
+        flow = res.link_flows_mld.get(link.link_id, 0.0)
+        active = flow > 1e-3
+        fig.add_trace(go.Scatter3d(
+            x=[start[0], end[0]], y=[start[1], end[1]], z=[start[2], end[2]],
+            mode="lines", name=link.link_id, showlegend=False,
+            line={"color": "#0F766E" if link.quality_class == "treated_nonpotable" else ("#2875A6" if active else "#CBD5D5"), "width": 5 if active else 2, "dash": "solid" if active else "dot"},
+            text=f"{link.link_id} · {flow:.1f}/{link.capacity_mld:.1f} MLD · {link.quality_class} · {link.data_status}",
+            hovertemplate="%{text}<extra></extra>",
+        ))
+
+    fig.add_trace(go.Scatter3d(
+        x=[positions[source.source_id][0] for source in sources], y=[positions[source.source_id][1] for source in sources], z=[positions[source.source_id][2] for source in sources],
+        mode="markers+text", name="Sources", text=[source.source_name for source in sources], textposition="middle left",
+        customdata=[[source.source_id, source.data_status, res.source_used_mld.get(source.source_id, 0.0), source.available_mld, source.quality_class] for source in sources],
+        marker={"size": 9, "color": ["#0F766E" if source.quality_class == "treated_nonpotable" else "#2875A6" for source in sources], "line": {"color": "white", "width": 1}},
+        hovertemplate="%{text}<br>%{customdata[0]} · %{customdata[1]}<br>Used %{customdata[2]:.1f} / %{customdata[3]:.1f} MLD<br>%{customdata[4]}<extra></extra>",
+    ))
+    zone_service = {row["Zone ID"]: row["Overall Service (%)"] for row in zone_breakdown_df(problem, res).to_dict("records")}
+    fig.add_trace(go.Scatter3d(
+        x=[positions[zone.zone_id][0] for zone in zones], y=[positions[zone.zone_id][1] for zone in zones], z=[positions[zone.zone_id][2] for zone in zones],
+        mode="markers+text", name="Demand zones", text=[zone.zone_name for zone in zones], textposition="middle right",
+        customdata=[[zone.zone_id, zone.data_status, zone_service.get(zone.zone_id, 0.0)] for zone in zones],
+        marker={"size": 10, "color": [zone_service.get(zone.zone_id, 0.0) for zone in zones], "colorscale": [[0, "#D87957"], [1, "#0F766E"]], "cmin": 0, "cmax": 100, "colorbar": {"title": "Service %", "len": 0.55}, "line": {"color": "white", "width": 1}},
+        hovertemplate="%{text}<br>%{customdata[0]} · %{customdata[1]}<br>Service %{customdata[2]:.1f}%<extra></extra>",
+    ))
+    fig.update_layout(
+        height=560, margin={"l": 0, "r": 10, "t": 18, "b": 0}, paper_bgcolor="white",
+        legend={"orientation": "h", "y": 1.04},
+        scene={"xaxis": {"visible": False}, "yaxis": {"visible": False}, "zaxis": {"visible": False}, "aspectmode": "manual", "aspectratio": {"x": 1.4, "y": 1.35, "z": 0.72}, "camera": {"eye": {"x": 1.7, "y": 1.7, "z": 1.1}}},
+    )
+    return fig
+
+
 def plot_sector_allocation_bars(sec_df: pd.DataFrame, title: str = "Sector Allocation vs Shortage (MLD)") -> go.Figure:
     melted = sec_df.melt(
         id_vars=["Sector"],

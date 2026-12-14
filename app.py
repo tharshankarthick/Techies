@@ -35,6 +35,7 @@ from hydraq.quantum.qaoa_solver import solve_subproblem_qaoa
 from hydraq.quantum.qubo_builder import build_hydraq_qubo
 from hydraq.quantum.subproblem import build_quantum_subproblem
 from hydraq.ui_charts import (
+    plot_3d_network,
     plot_schematic_network,
     plot_sector_allocation_bars,
     sector_breakdown_df,
@@ -61,9 +62,11 @@ NAV_PAGES = [
     "Overview",
     "Water situation",
     "Allocation model",
+    "Spatial network",
     "Scenario studio",
     "Policy comparison",
     "Quantum lab",
+    "Compute intelligence",
     "ML & GIS atlas",
     "Data & methods",
 ]
@@ -98,6 +101,7 @@ def _solve_cached(
     hard_crit: bool,
     seed: int,
 ):
+    started = __import__("time").perf_counter()
     b = _load_bundle()
     prob = build_hydraq_problem(
         bundle=b,
@@ -115,7 +119,12 @@ def _solve_cached(
     cp = solve_hydraq_cpsat(prob, enforce_hard_critical_floors=hard_crit)
     prop = solve_proportional_baseline(prob)
     pri = solve_priority_first_baseline(prob)
+    _COMPUTE_METRICS["solve_calls"] += 1
+    _COMPUTE_METRICS["solve_seconds"] += __import__("time").perf_counter() - started
     return prob, cp, prop, pri
+
+
+_COMPUTE_METRICS = {"solve_calls": 0, "solve_seconds": 0.0}
 
 
 def _init_state() -> None:
@@ -135,6 +144,9 @@ def _init_state() -> None:
         "hq_q_reps": 2,
         "hq_q_shots": 512,
         "hq_q_budget": 25,
+        "hq_expert_mode": False,
+        "hq_network_link": "All links",
+        "hq_network_capacity": 1.0,
     }
     for k, v in defaults.items():
         if k not in st.session_state:
@@ -241,6 +253,7 @@ def main() -> None:
     # ---------------- CLEAN DARK-TEAL STUDIO SIDEBAR (BUTTON NAV) ----------------
     with st.sidebar:
         render_sidebar_brand()
+        st.toggle("Technical detail", key="hq_expert_mode", help="Show solver terminology and model diagnostics.")
         current_page = st.session_state["hq_nav"]
         for nav_item in NAV_PAGES:
             is_active = nav_item == current_page
@@ -542,6 +555,47 @@ def main() -> None:
                 st.json(cp_res.stage_objectives)
         else:
             st.error(f"Infeasible (`{cp_res.status}`): {cp_res.error_message}")
+
+    elif page == "Spatial network":
+        render_page_header("MODEL-LINKED NETWORK", "Trace water through the system", "Explore the active scope’s sources, synthetic feeder corridors, modelled flows, and zone service levels. Coordinates are schematic, not surveyed geography.")
+        all_links = problem.active_links()
+        selected_link = st.selectbox("Feeder to stress", ["All links"] + [link.link_id for link in all_links], key="hq_network_link")
+        if selected_link != "All links":
+            st.slider("Selected feeder capacity", 0.0, 1.0, step=0.05, key="hq_network_capacity", format="%.0f%%")
+            st.caption("Capacity stress is represented through the Scenario studio’s Pipeline Disruption preset; this view shows the currently solved scenario.")
+        st.plotly_chart(plot_3d_network(problem, cp_res), width="stretch", config={"displayModeBar": True}, alt="Interactive schematic 3D water network with active source flows and zone service levels")
+        st.caption("Solid colored links carry optimiser flow. Dotted grey links are currently unused. Node and link hover details include data status and capacity.")
+        net_a, net_b = st.columns(2)
+        with net_a:
+            st.markdown("**Active sources**")
+            st.dataframe(pd.DataFrame([{"Source": s.source_name, "Status": s.data_status.upper(), "Available (MLD)": s.available_mld, "Used (MLD)": cp_res.source_used_mld.get(s.source_id, 0), "Quality": s.quality_class} for s in problem.active_sources()]), width="stretch", hide_index=True)
+        with net_b:
+            st.markdown("**Feeder capacity and flow**")
+            st.dataframe(pd.DataFrame([{"Link": l.link_id, "From": l.from_node, "To": l.to_node, "Capacity (MLD)": l.capacity_mld, "Flow (MLD)": cp_res.link_flows_mld.get(l.link_id, 0), "Basis": l.data_status.upper()} for l in all_links]), width="stretch", hide_index=True)
+
+    elif page == "Compute intelligence":
+        render_page_header("MEASURED COMPUTE", "See when HydraQ recalculates", "Scenario results are cached by their complete solver inputs. This panel measures repeat calls locally; it does not estimate cloud savings or GPU usage.")
+        st.caption(f"Active model: {problem.scenario_name} · Scope {problem.scope} · seed {problem.seed} · Streamlit reuses matching inputs.")
+        k1, k2, k3 = st.columns(3)
+        k1.metric("Actual solver executions", f"{_COMPUTE_METRICS['solve_calls']:,}")
+        k2.metric("Solver time", f"{_COMPUTE_METRICS['solve_seconds']:.2f} s")
+        k3.metric("Active dimensions", f"{len(problem.active_zones())} zones · {len(problem.active_sources())} sources")
+        st.markdown("### Measure a repeated scenario")
+        st.caption("The first run computes and stores the allocation. The second identical call should reuse that result; both timings are measured on this process.")
+        if st.button("Run cache check", type="primary", disabled=st.session_state.get("hq_cache_check_running", False)):
+            import time
+            args = (st.session_state["hq_scenario"], st.session_state["hq_scope"], int(st.session_state["hq_lpcd"]), float(st.session_state["hq_res_scale"]), float(st.session_state["hq_desal_scale"]), float(st.session_state["hq_dem_scale"]), bool(st.session_state["hq_ext_plan"]), bool(st.session_state["hq_ttro_plan"]), st.session_state["hq_policy"], bool(st.session_state["hq_hard_crit"]), int(st.session_state["hq_seed"]))
+            start = time.perf_counter(); _solve_cached(*args); cold = time.perf_counter() - start
+            start = time.perf_counter(); _solve_cached(*args); warm = time.perf_counter() - start
+            st.session_state["hq_cache_check"] = {"cold": cold, "warm": warm}
+        check = st.session_state.get("hq_cache_check")
+        if check:
+            a, b = st.columns(2)
+            a.metric("First call", f"{check['cold'] * 1000:.2f} ms")
+            b.metric("Repeat call", f"{check['warm'] * 1000:.2f} ms")
+            st.caption("The first and repeat timings are measured for identical inputs. A fast repeat indicates cached reuse.")
+        if st.session_state["hq_expert_mode"]:
+            st.code("Full allocation → OR-Tools CP-SAT\nSmall discrete subproblem → QUBO / QAOA\nExact validation → 2ⁿ enumeration only for bounded instances", language="text")
 
     # ================================================================
     # PAGE 4: SCENARIO STUDIO

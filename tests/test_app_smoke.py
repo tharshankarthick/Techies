@@ -1,4 +1,4 @@
-"""Smoke tests verifying all 8 HydraQ Studio navigation views and zero raw-code HTML blocks."""
+"""Smoke tests verifying HydraQ navigation views and zero raw-code HTML blocks."""
 
 from pathlib import Path
 
@@ -8,9 +8,11 @@ NAV_PAGES = [
     "Overview",
     "Water situation",
     "Allocation model",
+    "Spatial network",
     "Scenario studio",
     "Policy comparison",
     "Quantum lab",
+    "Compute intelligence",
     "ML & GIS atlas",
     "Data & methods",
 ]
