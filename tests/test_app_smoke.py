@@ -80,3 +80,14 @@ def test_maxcut_run_button_returns_shot_statistics() -> None:
     assert not at.exception
     assert not [e.value for e in at.error]
     assert at.session_state["maxcut_result"]["shots"] == 512 * 12
+
+
+def test_supplied_zone_dataset_is_read_as_context_with_unit_conversion() -> None:
+    app_path = Path(__file__).resolve().parent.parent / "app.py"
+    at = AppTest.from_file(app_path, default_timeout=40).run()
+    at.sidebar.button(key="nav_btn_Water situation").click().run()
+    assert not at.exception
+    assert not [e.value for e in at.error]
+    assert any("15 Chennai zone water records" in expander.label for expander in at.expander)
+    zones = at.session_state
+    assert zones["hq_nav"] == "Water situation"

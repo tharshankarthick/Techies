@@ -7,6 +7,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from queue import Empty, Queue
 
@@ -85,6 +86,19 @@ def _load_forecast_tables():
         load_forecast_eval_df(),
         load_external_spot_checks_df(),
     )
+
+
+@st.cache_data(show_spinner=False)
+def _load_supplied_zone_dataset():
+    path = Path(__file__).resolve().parent / "data" / "hydraqdataset.csv"
+    if not path.exists():
+        return pd.DataFrame()
+    zones = pd.read_csv(path, skiprows=22, nrows=15)
+    zones.columns = [str(col).strip() for col in zones.columns]
+    zones["Supply (MLD, derived)"] = pd.to_numeric(zones["Water supply capacity (litres/day)"], errors="coerce") / 1_000_000
+    zones["Usage (MLD, derived)"] = pd.to_numeric(zones["Water usage or Domestic Water Consumption (litres/day)"], errors="coerce") / 1_000_000
+    zones["Usage / supply (%)"] = 100 * zones["Usage (MLD, derived)"] / zones["Supply (MLD, derived)"].replace(0, np.nan)
+    return zones
 
 
 @st.cache_data(show_spinner=False)
@@ -469,6 +483,12 @@ def main() -> None:
             ["Observation", "Value", "Observation Date", "Status", "Source"],
             obs_rows,
         )
+
+        supplied_zones = _load_supplied_zone_dataset()
+        if not supplied_zones.empty:
+            with st.expander("Supplied dataset · 15 Chennai zone water records"):
+                st.caption("User-provided CSV. Litres/day are converted to MLD (÷ 1,000,000). The file section does not establish a measurement date or full methodology; these figures are contextual and are not used as current optimizer inputs.")
+                st.dataframe(supplied_zones[["Zone Name", "Ward No.", "Supply (MLD, derived)", "Usage (MLD, derived)", "Usage / supply (%)", "%age of Area with water supply network"]], width="stretch", hide_index=True)
 
         fc_2026, comb_df, eval_df, spot_df = _load_forecast_tables()
         with st.expander("2004–2020 Observed Storage & 2026 Climatological Baseline Trajectory"):
@@ -955,21 +975,19 @@ def main() -> None:
             with m_r:
                 ward_plot = ward_df.dropna(subset=["centroid_lat", "centroid_lon"]).copy()
                 ward_plot["Cluster"] = ward_plot["cluster_id"].astype(str)
-                fig_map = px.scatter_map(
+                fig_map = px.scatter(
                     ward_plot,
-                    lat="centroid_lat",
-                    lon="centroid_lon",
+                    x="centroid_lon",
+                    y="centroid_lat",
                     color="Cluster",
                     size="Mar",
                     hover_name="Location",
                     hover_data=["area_num", "Jan", "Feb", "Mar", "total_pipe_km"],
-                    zoom=10,
                     height=340,
-                    map_style="carto-positron",
-                    title="Chennai Ward Spatial Clusters (Real KML Coordinates)",
+                    title="Chennai Ward Spatial Clusters · KML Coordinates",
                 )
-                fig_map.update_layout(margin=dict(l=0, r=0, t=38, b=0))
-                st.plotly_chart(fig_map, width="stretch")
+                fig_map.update_layout(margin=dict(l=8, r=8, t=42, b=8), xaxis_title="Longitude", yaxis_title="Latitude", yaxis={"scaleanchor": "x", "scaleratio": 1})
+                st.plotly_chart(fig_map, width="stretch", alt="Ward cluster locations from supplied KML centroid coordinates, rendered without external map tiles")
 
             with st.expander("ML Benchmarks, Ward Clusters & SHA-256 Deduplication Manifest"):
                 st.dataframe(res_eval_df, width="stretch", hide_index=True)
