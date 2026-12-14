@@ -1,0 +1,29 @@
+{
+ "_provenance": "Elements as returned on 2026-12-14 by Overpass queries run through the OpenStreetMap query-features service (via the Firecrawl openstreetmap-org connector), because overpass-api.de refused this network and the public mirrors returned a server error. timestamp_osm_base 2026-12-14T08:36:21Z. Kept: every man_made=water_works and man_made=pumping_station element in bbox (12.75,79.85,13.40,80.40), plus the named water=reservoir elements used by the facility crosswalk; the 32 wastewater_plant elements and other named reservoirs/temple tanks were not used and are omitted. Data (c) OpenStreetMap contributors, ODbL 1.0.",
+ "queries": [
+  "[out:json][timeout:60];nwr[\"man_made\"=\"water_works\"](12.75,79.85,13.4,80.4);out tags center 300;",
+  "[out:json][timeout:60];nwr[\"man_made\"=\"pumping_station\"](12.75,79.85,13.4,80.4);out tags center 300;",
+  "[out:json][timeout:60];nwr[\"name\"][\"water\"=\"reservoir\"](11.2,79.4,13.45,80.4);out tags center 500;"
+ ],
+ "timestamp_osm_base": "2026-12-14T08:36:21Z",
+ "retrieved_at": "2026-12-14",
+ "license": "ODbL 1.0, (c) OpenStreetMap contributors",
+ "elements": [
+  {"type": "node", "id": 5318580030, "lat": 13.0828414, "lon": 80.1973044, "tags": {"man_made": "water_works", "name": "Pump Room"}},
+  {"type": "way", "id": 30973300, "center": {"lat": 13.090247, "lon": 80.2340759}, "tags": {"man_made": "water_works", "name": "Kilpauk Water Works"}},
+  {"type": "way", "id": 1425994790, "center": {"lat": 12.9110966, "lon": 79.9227008}, "tags": {"man_made": "water_works"}},
+  {"type": "way", "id": 1547245337, "center": {"lat": 12.9572112, "lon": 80.2127308}, "tags": {"man_made": "water_works", "name": "CMWSSB Madipakkam Water Filling Station"}},
+  {"type": "way", "id": 1553829172, "center": {"lat": 13.1178291, "lon": 80.1549775}, "tags": {"man_made": "water_works", "name": "Chennai Metrowater office, Ambattur"}},
+  {"type": "node", "id": 13039283370, "lat": 13.0154441, "lon": 80.2298605, "tags": {"man_made": "pumping_station", "name": "Guindy sewage pumping station"}},
+  {"type": "way", "id": 721057651, "center": {"lat": 12.99155, "lon": 80.2124053}, "tags": {"man_made": "pumping_station", "name": "Chennai Metrowater Pumping Station"}},
+  {"type": "way", "id": 864086265, "center": {"lat": 12.9737634, "lon": 80.1895464}, "tags": {"man_made": "pumping_station"}},
+  {"type": "way", "id": 1133478696, "center": {"lat": 13.0029331, "lon": 80.2733321}, "tags": {"man_made": "pumping_station", "name": "Olcott Kuppam Pumping Station"}},
+  {"type": "way", "id": 1236156274, "center": {"lat": 13.0433283, "lon": 80.069864}, "tags": {"building": "yes", "man_made": "pumping_station"}},
+  {"type": "way", "id": 1425994838, "center": {"lat": 12.9174469, "lon": 79.930208}, "tags": {"man_made": "pumping_station", "name": "Vallam Vadagal Pumping Station"}},
+  {"type": "way", "id": 1427672657, "center": {"lat": 12.8991603, "lon": 79.9102395}, "tags": {"man_made": "pumping_station", "name": "SIPCOT Vallam Vadagal Water Storage & Pumping Station"}},
+  {"type": "way", "id": 164799202, "center": {"lat": 13.1823088, "lon": 79.8566821}, "tags": {"alt_name": "Sathyamoorthy Sagar", "name": "Poondi Lake", "natural": "water", "water": "reservoir", "wikidata": "Q19809269"}},
+  {"type": "way", "id": 25394523, "center": {"lat": 13.2237988, "lon": 80.1405057}, "tags": {"name": "Sholavaram Lake", "natural": "water", "water": "reservoir"}},
+  {"type": "way", "id": 25394157, "center": {"lat": 13.1649637, "lon": 80.1631528}, "tags": {"name": "Puzhal Lake", "natural": "water", "water": "reservoir", "wikidata": "Q1340242"}},
+  {"type": "way", "id": 25453624, "center": {"lat": 13.0079247, "lon": 80.0507832}, "tags": {"name": "Chembarambakkam Lake", "natural": "water", "water": "reservoir", "wikidata": "Q3524627"}}
+ ]
+}

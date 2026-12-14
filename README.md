@@ -49,6 +49,24 @@ Every 3D chart has a 2D alternative on the same page, exact values on hover, and
 - Model zones (North, Central, South) are synthetic clusters of GCC zones 1–5, 6–10 and 11–15. The real-geography view assumes CMWSSB areas I–XV follow GCC zone numbers 1–15, and it says so on the page.
 - Planned supply (the +215 MLD external contingency and TTRO expansion) is off by default and labelled *planned* when enabled.
 
+## Public datasets
+
+`scripts/fetch_public_datasets.py` downloads public Chennai data into `data/raw/` and rebuilds `data/processed/`. Each source's licence, dates, units, hashes and transformation steps are in `data/public_datasets_manifest.json` and [docs/DATASETS.md](docs/DATASETS.md). The app reads only the saved snapshot and needs no internet.
+
+| Dataset | Source and licence | How HydraQ uses it |
+|---|---|---|
+| Lake storage, Nov 2020 to 14 Dec 2026 (weekly to mid-2022, then every 28 days) | CMWSSB lake-level table (official; no reuse licence stated, attributed) | Official readings on the reservoir timeline; check of the estimates and the 2026 outlook |
+| GCC zones and wards | DataMeet / Transparent Chennai, CC BY-SA 2.5 IN | Zone outlines on the map; point-in-polygon test of the area-to-zone assumption (180 of 193 depots agree) |
+| Reservoir and treatment-works locations | OpenStreetMap, ODbL | Located facilities on the real-geography map, by explicit name-and-type match |
+| Ground elevation at KML segment ends | Copernicus DEM GLO-90 via Open-Meteo, CC BY 4.0 | Elevation in the map hover (ground surface, not pipe level) |
+
+**Hydraulic inputs that are still missing:**
+- pipe roughness and decoded diameters;
+- a connected network (the published node IDs give 291 separate pieces);
+- node demands, pressures, pumps and valves.
+
+Because of these gaps, the flow view remains an allocation-flow visualisation. It is not a hydraulic simulation.
+
 ## Performance
 
 Measured on the development machine (Windows, Python 3.14.6, Streamlit 1.68, Plotly 7.2) with the same scripts before and after this upgrade.

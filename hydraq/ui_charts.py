@@ -459,6 +459,7 @@ def plot_reservoir_timeline(
     capacities: dict[str, float],
     spot_checks: pd.DataFrame | None = None,
     today: pd.Timestamp | None = None,
+    official: pd.DataFrame | None = None,
 ) -> go.Figure:
     """2D storage timeline for one reservoir (or the 4-lake total) with data status, band, capacity and spot checks."""
     lakes = list(capacities)
@@ -517,6 +518,21 @@ def plot_reservoir_timeline(
                 marker={"symbol": "diamond", "size": 11, "color": COLORS["highlight"], "line": {"color": "white", "width": 1.5}},
                 customdata=checks["Source_URL"].astype(str).str.extract(r"https?://([^/]+)")[0].fillna("source"),
                 hovertemplate="%{x|%d %b %Y}<br><b>%{y:,.0f} MCFT</b> reported<br>Source: %{customdata}<extra></extra>",
+            ))
+
+    if official is not None and not official.empty:
+        obs = official[official["reservoir"].isin(lakes)].copy()
+        obs["date"] = pd.to_datetime(obs["date"])
+        if is_total:  # four-lake sum only on dates where all four lakes were published
+            obs = obs.groupby("date").agg(storage_mcft=("storage_mcft", "sum"), n=("reservoir", "nunique")).reset_index()
+            obs = obs[obs["n"] == len(lakes)]
+        else:
+            obs = obs[obs["reservoir"] == reservoir]
+        if not obs.empty:
+            fig.add_trace(go.Scatter(
+                x=obs["date"], y=obs["storage_mcft"], mode="markers", name="Official CMWSSB reading (sampled dates)",
+                marker={"symbol": "square", "size": 6, "color": COLORS["ink"], "line": {"color": "white", "width": 0.8}},
+                hovertemplate="%{x|%d %b %Y}<br><b>%{y:,.0f} MCFT</b> observed · CMWSSB lake-level table<extra></extra>",
             ))
 
     fig.add_hline(y=capacity, line={"color": COLORS["muted"], "width": 1, "dash": "dot"},
@@ -587,8 +603,11 @@ def plot_transmission_kml_map(
             mids = midpoints[midpoints["pipe_size_mm"] >= min_pipe_mm] if min_pipe_mm > 0 else midpoints
             fig.add_trace(go.Scattergl(
                 x=mids["longitude"].astype("float32"), y=mids["latitude"].astype("float32"), mode="markers", name="Line details (hover)", showlegend=False,
-                marker={"size": 4, "color": "#3E7CB1", "opacity": 0.0}, customdata=mids[["segment_id", "road", "pipe_size_mm"]],
-                hovertemplate="KML segment %{customdata[0]}<br>%{customdata[1]}<br>Pipe size %{customdata[2]} mm<extra></extra>",
+                marker={"size": 4, "color": "#3E7CB1", "opacity": 0.0},
+                customdata=mids[["segment_id", "road", "pipe_size_mm", "start_elevation_m", "end_elevation_m"]] if "start_elevation_m" in mids else mids[["segment_id", "road", "pipe_size_mm"]],
+                hovertemplate="KML segment %{customdata[0]}<br>%{customdata[1]}<br>size_of_pipe_mm field: %{customdata[2]} (no code table published)"
+                + ("<br>Ground elevation at ends: %{customdata[3]:.0f} → %{customdata[4]:.0f} m (Copernicus DEM 90 m, not pipe level)" if "start_elevation_m" in mids else "")
+                + "<extra></extra>",
             ))
     if show_wards:
         highlight_set = set(highlight or [])
@@ -618,9 +637,35 @@ def plot_transmission_kml_map(
 AREA_TO_MODEL_ZONE = {**{a: "Z_NORTH" for a in range(1, 6)}, **{a: "Z_CENTRAL" for a in range(6, 11)}, **{a: "Z_SOUTH" for a in range(11, 16)}}
 
 
-def plot_geo_service_map(pipe_vertices: pd.DataFrame, midpoints: pd.DataFrame, ward_points: pd.DataFrame, zone_service: dict[str, float], highlight_zone: str | None = None) -> go.Figure:
+def _zone_outline_trace(zones: dict) -> go.Scatter:
+    """GCC zone boundaries as one line trace (rings separated by gaps)."""
+    xs: list[float | None] = []
+    ys: list[float | None] = []
+    for feat in zones["features"]:
+        geom = feat["geometry"]
+        polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+        for poly in polys:
+            ring = poly[0]
+            xs += [p[0] for p in ring] + [None]
+            ys += [p[1] for p in ring] + [None]
+    return go.Scatter(x=xs, y=ys, mode="lines", name="GCC zone boundaries (DataMeet, 2011)", line={"color": "#5B6B7F", "width": 1, "dash": "dot"}, hoverinfo="skip")
+
+
+def plot_geo_service_map(pipe_vertices: pd.DataFrame, midpoints: pd.DataFrame, ward_points: pd.DataFrame, zone_service: dict[str, float], highlight_zone: str | None = None,
+                         zones: dict | None = None, facilities: pd.DataFrame | None = None) -> go.Figure:
     """Real KML geography; each ward coloured by the solved service % of the model zone cluster it belongs to."""
     fig = plot_transmission_kml_map(pipe_vertices, ward_points, show_wards=False, midpoints=midpoints)
+    if zones:
+        fig.add_trace(_zone_outline_trace(zones))
+    if facilities is not None and not facilities.empty:
+        located = facilities.dropna(subset=["lat", "lon"])
+        fig.add_trace(go.Scatter(
+            x=located["lon"], y=located["lat"], mode="markers+text", name="Reservoirs & treatment works (OpenStreetMap location)",
+            text=located["hydraq_name"], textposition="top center", textfont={"size": 10, "color": COLORS["ink"]},
+            marker={"symbol": "star", "size": 13, "color": COLORS["highlight"], "line": {"color": "white", "width": 1}},
+            customdata=located[["hydraq_name", "osm_name", "osm_ref", "match_basis"]],
+            hovertemplate="<b>%{customdata[0]}</b><br>OSM: %{customdata[1]} (%{customdata[2]})<br>Matched by %{customdata[3]}<br>Location only · no flow is drawn to it<extra></extra>",
+        ))
     wards = ward_points.assign(model_zone=ward_points["area_num"].map(AREA_TO_MODEL_ZONE)).dropna(subset=["model_zone"])
     for zone_id, symbol in (("Z_NORTH", "triangle-up"), ("Z_CENTRAL", "circle"), ("Z_SOUTH", "square")):
         pts = wards[wards["model_zone"] == zone_id]

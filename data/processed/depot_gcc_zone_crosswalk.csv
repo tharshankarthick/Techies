@@ -1,0 +1,194 @@
+area_num,depot,location,centroid_lat,centroid_lon,gcc_zone,gcc_zone_name,area_equals_zone,match_basis
+1,1,Kathivakkam,13.223041814606741,80.32339100449438,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,2,Kathivakkam,13.21393628918919,80.3197895054054,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,3,Ernavoor,13.194889455026455,80.31488812380952,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,4,Sadaiyankuppam,13.180852728282828,80.30220575555556,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,5,Kamadhenu Nagar,13.181324791477271,80.3114228346591,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,6,Murugappa Nagar,13.174834829452054,80.29779843972604,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,7,Raja Shanmugam Nagar,13.160473722499999,80.28681369416667,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,8,Gandhinagar,13.16612314470046,80.30326756221199,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,9,Amsa Thottam,13.16235885773585,80.30297890037737,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,10,Chinna Mettupalaiyam,13.16181918726708,80.29958767204968,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,11,Ondikuppam,13.156370436403508,80.30147465,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,12,Sathankadu,13.151337730845773,80.29664546965175,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,13,Thilagar Nagar,13.148310204629631,80.2945926962963,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,14,Kaladipettai,13.148661403508772,80.30013441403509,1.0,Zone 1,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,15,Edayanchavadi,13.218050807291668,80.28201756354166,2.0,Zone 2,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,16,Sadayankuppam,13.195303681578949,80.27259168947369,2.0,Zone 2,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,17,Theeumpakkam,13.18264728409894,80.22720635936395,2.0,Zone 2,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,18,Manali,13.175644303816792,80.2611794312977,2.0,Zone 2,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,19,Chinna Mathur,13.170128264583335,80.23560096354167,2.0,Zone 2,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,20,Mathur,13.164528211111111,80.26016504910395,2.0,Zone 2,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+1,21,Chinna Sekadu (Part),13.165653284126984,80.26178808941799,2.0,Zone 2,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+3,22,Kavankarai,13.158100932692308,80.26119816057692,3.0,Zone 3,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+3,23,Puzhal,13.169577158661419,80.20163593070866,3.0,Zone 3,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+3,24,Surappattu,13.15935825135135,80.20880230972972,3.0,Zone 3,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+3,25,Kathirvedu,13.150359655511812,80.2312516464567,3.0,Zone 3,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+3,26,Madhavaram,13.155208375384616,80.23679646269231,3.0,Zone 3,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+3,27,Milk Colony,13.156091643030306,80.24748435090909,3.0,Zone 3,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+3,28,Chinna Sekadu,13.13607939939394,80.23913831151515,3.0,Zone 3,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+3,29,Chinnandi Madam,13.126143108695652,80.2323763896739,6.0,Zone 6,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+3,30,Alex Nagar,13.1351803315508,80.2164576144385,3.0,Zone 3,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+3,31,Moolakadai,13.148844896916302,80.20706531674008,3.0,Zone 3,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+3,32,Kalpalaiyam,13.141798988435374,80.18939474852608,3.0,Zone 3,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+3,33,Thatankulam,13.129829295495496,80.20717797702703,3.0,Zone 3,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,34,Kodungaiyur (West),13.137785724476988,80.24651174790795,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,35,Thiruvalluvar Nagar,13.131938339058824,80.248186688,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,36,Perambur (East),13.12292919957447,80.254289246383,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,37,Kodungaiyur (East),13.128234520598006,80.26838201528238,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,38,Dr.Radhakrishnan Nagar (North),13.13527856173913,80.28064627999998,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,39,Cheriyan Nagar North / South,13.139658457086615,80.29270788228347,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,40,Jeeva Nagar (North),13.13616237322176,80.28959085564851,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,41,Vyasarpadi North / Kumarasamy Nagar North,13.123977529761905,80.2762683047619,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,42,Korukkupet,13.118922868923075,80.28311715476924,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,43,Tondiarpet,13.123919648347108,80.2930440892562,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,44,Perambur (North),13.117190180338268,80.24887075729387,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,45,Elango Nagar,13.11474591339286,80.25524323125,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,46,Vyasarpadi (South),13.115373627419357,80.26540826236558,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,47,Dr.Radhakrishnan Nagar (South),13.119012463849767,80.2747598633803,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+4,48,Mottai Thottam,13.115437620378149,80.28216003340334,4.0,Zone 4,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,49,Grace Garden,13.118308265508022,80.28929735053475,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,50,Royapuram,13.112518592783506,80.29450597216494,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,51,Narayana Garden / Old Washermenpet,13.111977338914027,80.28569475927601,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,52,Meenakshiammanpet,13.109825819972452,80.28446736639118,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,54,Kondithope / Peddunaickenpet,13.09891173805668,80.27715610931173,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,55,Seven Wells (North / South),13.09860389951691,80.28284719275362,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,56,Muthialpet,13.100132264864865,80.28600944324323,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,57,Sowcarpet,13.091813405882354,80.27911713803921,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,58,Poonga Nagar,13.087759036897001,80.26257887940027,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,59,Edapalayam / Nehru Nagar,13.078957198976608,80.2763804868421,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,60,Vallal Seethakathi Nagar,13.089657012676058,80.28710997417842,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,61,Egmore / Pudupet,13.072031785123965,80.26107525922863,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,62,Chintadripet,13.073461111111111,80.27102794782608,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+5,63,Komaleeswaranpet,13.064688324401915,80.26778696730463,5.0,Zone 5,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,64,Kolathur,13.121201595263726,80.20791252658772,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,65,Venus Nagar,13.119803365785813,80.21430456717664,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,66,Agaram (North),13.126007078308824,80.22652360257352,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,67,Agaram (South),13.118860237372264,80.2359367159124,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,68,Sembium,13.115825499582172,80.2225443310585,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,70,Perambur (South),13.11141541262767,80.24127114020426,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,71,Thiru Vi Ka Nagar,13.108686621273518,80.25040372358902,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,72,Dr Sathiyavanimuthu Nagar,13.103764340209791,80.26475795524475,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,73,Pulianthope,13.099262449095024,80.26242346900452,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,74,Maraimalai Adikal Nagar,13.101286194328923,80.24534623667297,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,75,Kosappet,13.093794328488372,80.2446165122093,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,77,Dr. Besant Nagar/ Thattankulam,13.096509471024737,80.26502802985866,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+6,78,Choolai,13.091722846614951,80.25913620543018,6.0,Zone 6,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,79,Banu Nagar,13.129285744607843,80.15303883431373,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,80,Athimulam Nagar,13.129333224113475,80.15969719858155,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,81,Vijayalakshmipuram,13.120750922839509,80.15204353888889,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,82,Kallikuppam,13.12683769069307,80.17031242693069,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,83,Puthagaram,13.121326200554527,80.188533835305,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,84,Korattur,13.10570698040201,80.17973200703517,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,85,Menambedu,13.104251649404763,80.15839813095238,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,86,Ayyappakkam,13.095189786614172,80.16001712244096,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,87,Mathiyalagan Nagar,13.09924328203125,80.18407766132812,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,88,Villivakkam / Anna Nagar West,13.096464691818182,80.19192982863636,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,89,Anna Nagar West Extension,13.090734373026315,80.18468815131578,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,90,Padikuppam,13.085114882532748,80.1958109742358,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,91,Nolambur (Part) / Mugappair Eri Scheme,13.08053609454023,80.17161264482759,11.0,Zone 11,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,92,Padi Pudhu nagar,13.08208307874396,80.17726310917875,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+7,93,Maduravoyal (Part) / Nerkundram (Part),13.07685639849624,80.18721199511279,7.0,Zone 7,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,94,Villivakkam North,13.110407844540228,80.20252019238505,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,95,Vasantham Colony,13.102208632068965,80.20412654379311,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,96,Viduthalai Gurusamy Nagar South,13.100343754587156,80.22751068073394,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,97,Ayanavaram,13.095046305235602,80.22898534685865,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,98,Pannerselvam Nagar,13.092795817443871,80.23649243972365,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,99,Villivakkam South,13.08449034173913,80.25101470413043,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,100,Anna Nagar (West),13.082501573684208,80.2376431118421,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,101,Anna Nagar (Central),13.082262086046512,80.22758025426356,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,102,Anna Nagar (East),13.085512727680312,80.22004057446394,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,103,Shenoy Nagar,13.082343595683453,80.21155831276978,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,104,Purasawalkam,13.089567059141793,80.2010663539179,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,105,Aminjikarai West,13.070548905226481,80.21046942369337,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,106,Aminjikarai East,13.062804626,80.2175002894,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,107,Chetpet / Kilpauk South,13.069827094347827,80.22163264217392,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+8,108,Aminjikarai Central,13.071892025842695,80.23862320973782,8.0,Zone 8,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,109,Periyar Nagar North,13.064165152439024,80.2263938014634,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,110,Nungambakkam,13.059739981481481,80.23849654722223,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,111,Thousand Lights,13.060351628526645,80.25549255987461,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,112,Vadapalani East,13.057331708901515,80.22417268143938,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,113,Nakkeerar Nagar,13.054984102319587,80.24121257835051,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,114,Chepauk,13.062078772999998,80.2746202985,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,115,Amir mahal,13.056049201904763,80.26750717619048,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,116,Thiruvallikeni,13.054531766666669,80.27726405555556,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,117,Sathiyamoorthi Nagar,13.042899453810266,80.24264378444789,10.0,Zone 10,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,118,Teynampet,13.045339306914892,80.25359434042552,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,119,Azad Nagar North / South,13.04609681606061,80.26360899090909,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,120,Krishnampet,13.049124228321679,80.2758473937063,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,121,Vivekanandhapuram,13.04408758670412,80.2717979110487,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,122,Alwarpet (South),13.03139984620253,80.24889618945147,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,123,Bhemmannapet,13.03433909253049,80.2561883477134,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,124,Mylapore,13.034250545539907,80.26969816056338,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,125,Santhome,13.036604661618256,80.2744386087137,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+9,126,Avvai Nagar North,13.027091666590911,80.26800245568182,9.0,Zone 9,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,127,Virugambakkam North,13.066864067381974,80.19792565608012,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,128,Virugambakkam South,13.050105179224376,80.19184337285319,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,129,Saligramam,13.053368206803798,80.2039649511076,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,130,Vadapalani West,13.053368605409585,80.21238229319938,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,131,Kodambakkam North,13.042027481879195,80.21865305721477,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,132,Ashok Nagar,13.049024135951662,80.22475609395771,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,133,MGR Nagar,13.041385463120566,80.23737144066195,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,134,Navalar Nedunchezian Nagar East,13.039597518037974,80.22276215443038,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,135,Kamarajar Nagar South / East,13.040622255877862,80.21153309877863,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,136,Thiyagaraya Nagar,13.043514652511416,80.20502212876711,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,137,Kodambakkam (S),13.038728948854962,80.1930628461832,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,138,Kalaignar Karunanidhi Nagar,13.031731830952381,80.20596618571429,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,139,Saidapet (West),13.027773626482213,80.21556985810277,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,140,Kumaran Nagar North / South,13.031336848800002,80.22138295013333,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,141,VOC Nagar,13.031220375421688,80.23228211180722,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+10,142,Saidapet East,13.02270799017199,80.22123687862408,10.0,Zone 10,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+11,143,Nolambur,13.07775509377432,80.16801717081712,11.0,Zone 11,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+11,144,Mettukuppam,13.062252326442307,80.17345309663462,11.0,Zone 11,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+11,145,Nerkundram,13.064510355909091,80.18766682181818,11.0,Zone 11,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+11,146,Nerkundram,13.056342296987951,80.16425307771085,11.0,Zone 11,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+11,148,Nerkundram,13.057772712643677,80.18346163141763,11.0,Zone 11,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+11,149,Valasaravakkam,13.049534217829457,80.18115503682169,11.0,Zone 11,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+11,150,Karambakkam,13.044365788359789,80.15268861058202,,,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+11,151,Porur,13.03400742446043,80.16859007482014,11.0,Zone 11,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+11,152,Valasaravakkam,13.041930152970297,80.17910045049504,11.0,Zone 11,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+11,153,Porur,13.026859119626168,80.15791438785044,11.0,Zone 11,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+11,154,Ramapuram,13.029905069892473,80.17681458978494,11.0,Zone 11,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+11,155,Ramapuram,13.030108774705882,80.18417440882354,11.0,Zone 11,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+12,157,Manapakkam,13.016835048743719,80.17370514271357,12.0,Zone 12,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+12,158,Nandambakkam,13.019955466141734,80.19097146220473,12.0,Zone 12,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+12,159,Meenampakkam,12.991406900000001,80.17088725925926,12.0,Zone 12,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+12,160,Alandur,13.00421345840708,80.20479299159291,12.0,Zone 12,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+12,161,Alandur Part / Adampakkam Part,12.997324373913044,80.20203086640316,12.0,Zone 12,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+12,162,T.G.Nagar / Nanganallur Part,12.991222181617648,80.19060372941176,12.0,Zone 12,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+12,163,Adampakkam Part,12.988879254123711,80.20203234123711,12.0,Zone 12,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+12,164,Nanganallur Part / Pazhavanthangal Part,12.983260934136545,80.18718398875502,12.0,Zone 12,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+12,165,Adampakkam Part / Balaji Nagar,12.980871733534745,80.20299837220544,12.0,Zone 12,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+12,166,B.V.Nagar / Nanganallur Part,12.977333686363636,80.18178638522727,12.0,Zone 12,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+12,167,Nanganallur,12.975273472222222,80.1860357526455,12.0,Zone 12,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,170,Guindy West,13.008030094973545,80.24407692724867,13.0,Zone 13,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,171,GD Naidu Nagar South,13.023102150632912,80.26348483386076,13.0,Zone 13,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,172,GD Naidu Nagar East,12.99216728836207,80.2272323599138,13.0,Zone 13,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,173,Raja Annamalaipuram,12.999210199708454,80.2534535600583,13.0,Zone 13,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,174,Guindy East,13.000797845049505,80.26157047524752,13.0,Zone 13,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,175,Adyar West,12.989510865393258,80.20967057730337,13.0,Zone 13,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,176,Adyar East,12.978442871308017,80.21459045991561,13.0,Zone 13,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,177,Velachery,12.979898148655916,80.22287163951613,13.0,Zone 13,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,178,Velachery,12.984242352766799,80.24197306818182,13.0,Zone 13,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,179,Velachery,12.992061518954248,80.26066265457517,13.0,Zone 13,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,180,Thiruvanmiyur West,12.980726409565216,80.25874808231885,13.0,Zone 13,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,181,Thiruvanmiyur,12.97524209651568,80.25534478815331,14.0,Zone 14,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+13,182,Thiruvanmiyur,12.970653283863637,80.2440370275,14.0,Zone 14,False,point-in-polygon of depot centroid in datameet GCC zone polygon
+14,183,Kottivakkam,12.962568605000001,80.25290664375,14.0,Zone 14,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+14,184,Perungudi,12.967231811003236,80.23694520453076,14.0,Zone 14,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+14,185,Palavakkam,12.977441323004694,80.19357830516434,14.0,Zone 14,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+14,186,Perungudi,12.972152047738696,80.19854212964825,14.0,Zone 14,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+14,187,Madipakkam,12.962654113861385,80.1948421490099,14.0,Zone 14,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+14,188,Madipakkam,12.95884313607143,80.19855929035714,14.0,Zone 14,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+14,189,Pallikaranai,12.941709412470587,80.21243956658824,14.0,Zone 14,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+14,190,Pallikarania,12.930663208026756,80.20260501705685,14.0,Zone 14,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+14,191,Jalladampettai,12.921799897222222,80.20629929259259,14.0,Zone 14,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+15,192,Neelankarai,12.947799858426967,80.25464386966293,15.0,Zone 15,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+15,193,Neelankarai,12.949069130208334,80.23962759375,15.0,Zone 15,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+15,194,Okkiyam Thuraipakkam,12.926132046666664,80.250860616,15.0,Zone 15,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+15,195,Okkiyam Thuraipakkam,12.93160580541872,80.23315211576354,15.0,Zone 15,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+15,196,Injampakkam,12.927760850000002,80.23589300967741,15.0,Zone 15,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+15,197,Karapakkam,12.899794601709402,80.24739143504273,15.0,Zone 15,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+15,198,Shozhinganallur,12.911009513698628,80.23040389041095,15.0,Zone 15,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+15,199,Uthandi,12.889557406748466,80.22518453312884,15.0,Zone 15,True,point-in-polygon of depot centroid in datameet GCC zone polygon
+15,200,Semmenchery,12.87233276212121,80.22558868712122,15.0,Zone 15,True,point-in-polygon of depot centroid in datameet GCC zone polygon

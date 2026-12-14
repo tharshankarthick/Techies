@@ -36,6 +36,7 @@ from hydraq.models.water_network import QUALITY_COMPATIBILITY_MATRIX, SECTOR_LAB
 from hydraq.quantum.benchmark import BenchmarkCancelled, run_dispatch_benchmark
 from hydraq.quantum.maxcut_demo import EDGES as MAXCUT_EDGES, NODES as MAXCUT_NODES, run_maxcut_qaoa
 from hydraq.flow_animation import build_flow_scene
+from hydraq.data_pipeline import public_data as pdp
 from hydraq.simulation import DRIVERS, SimulationConfig, config_dict, diff_snapshots, run_simulation, snapshot_from_result, trajectory_frame
 from hydraq.ui_charts import (
     AREA_TO_MODEL_ZONE,
@@ -113,7 +114,30 @@ def _load_forecast_tables():
 def _load_pipe_map():
     """KML vertices (real line geometry) and one hover anchor per segment; parsed once per process."""
     vertices = parse_transmission_line_coordinates_kml()
-    return vertices, kml_segment_midpoints(vertices)
+    midpoints = kml_segment_midpoints(vertices)
+    seg = pdp.load_csv("kml_transmission_segments.csv")
+    if "start_elevation_m" in seg:  # ground elevation at each segment's ends (public DEM snapshot), joined on the KML objectid
+        elev = seg[["objectid", "start_elevation_m", "end_elevation_m"]].astype({"objectid": str}).drop_duplicates("objectid")
+        midpoints = midpoints.merge(elev, left_on="segment_id", right_on="objectid", how="left").drop(columns="objectid")
+    return vertices, midpoints
+
+
+def _crosswalk_note() -> str:
+    cw = _public_data()["crosswalk"]
+    if cw.empty:
+        return ""
+    return (f"Check: {int(cw['area_equals_zone'].sum())} of {len(cw)} depot centroids fall inside the GCC zone polygon with the same number as their CMWSSB area; "
+            "the rest sit near zone edges.")
+
+
+@st.cache_data(show_spinner=False)
+def _public_data():
+    """Checked-in public datasets (data/processed); no network access at runtime."""
+    return {
+        "official": pdp.load_cmwssb_observed(), "zones": pdp.load_gcc_zones(), "facilities": pdp.load_csv("facility_locations.csv"),
+        "crosswalk": pdp.load_csv("depot_gcc_zone_crosswalk.csv"), "manifest": pdp.load_manifest(),
+        "topology": json.loads((pdp.PROCESSED / "kml_topology_summary.json").read_text(encoding="utf-8")) if (pdp.PROCESSED / "kml_topology_summary.json").exists() else {},
+    }
 
 
 @st.cache_data(show_spinner=False)
@@ -129,7 +153,7 @@ def _reservoir_figure(view: str, pick: str, today: str):
     """Reservoir charts depend only on the static tables, the reservoir picked and today's date."""
     fc_2026, comb_df, _, spot_df = _load_forecast_tables()
     if view == "timeline":
-        return plot_reservoir_timeline(comb_df, pick, RESERVOIR_CAPACITY_MCFT, spot_df, pd.Timestamp(today))
+        return plot_reservoir_timeline(comb_df, pick, RESERVOIR_CAPACITY_MCFT, spot_df, pd.Timestamp(today), official=_public_data()["official"])
     return plot_reservoir_storage_3d(comb_df, fc_2026, "TOTAL (4 Reservoirs)" if pick == "TOTAL" else pick, RESERVOIR_CAPACITY_MCFT)
 
 
@@ -719,8 +743,19 @@ def main() -> None:
             st.caption(
                 "MCFT = million cubic feet (1 MCFT ≈ 28.3 million litres). Solid line: observed daily levels. Dashed: estimated, because the supplied record ends on "
                 "3 Dec 2020. Dotted: 2026 outlook from a climatological baseline (seasonal average across training years) — an estimate, not a measurement. "
-                "Diamonds are dated levels from bulletins or news, kept for cross-checking."
+                "Diamonds are dated levels from bulletins or news, kept for cross-checking. Small dark squares are official CMWSSB lake-table readings "
+                "(weekly to mid-2022, then every 28 days; fetched into data/processed; observed, not live)."
             )
+            official = _public_data()["official"]
+            if not official.empty:
+                with st.expander("Check the estimates against official CMWSSB readings"):
+                    cmp_df = pdp.compare_with_series(comb_df, official, list(RESERVOIR_CAPACITY_MCFT))
+                    st.dataframe(cmp_df, width="stretch", hide_index=True)
+                    st.caption(
+                        f"{official['date'].nunique()} official dates, {official['date'].min():%d %b %Y} to {official['date'].max():%d %b %Y}. "
+                        "OBSERVED rows test that the supplied history is the same series (difference should be ~0). Other rows show how far the project's "
+                        "estimates and outlook are from what CMWSSB later published. The forecast model and its outputs are unchanged; this is a report, not a correction."
+                    )
         else:
             st.plotly_chart(
                 _reservoir_figure("3d", pick, f"{pd.Timestamp.today():%Y-%m-%d}"),
@@ -932,12 +967,16 @@ def main() -> None:
                 st.info("Ward centroids need the saved ML/GIS results (results/ml_training). The KML lines alone are shown on the ML & GIS atlas page.", icon=":material/info:")
             else:
                 highlight_zone = link_by_id[highlight].to_node if highlight else None
-                st.plotly_chart(plot_geo_service_map(vertices, midpoints, wards, zone_service, highlight_zone), width="stretch", key="spatial_geo",
+                pub = _public_data()
+                st.plotly_chart(plot_geo_service_map(vertices, midpoints, wards, zone_service, highlight_zone, zones=pub["zones"], facilities=pub["facilities"]), width="stretch", key="spatial_geo",
                                 alt="Real KML transmission lines with wards coloured by the solved service of their model zone cluster")
                 _view_hint("map")
                 st.caption(
                     "Lines and ward positions are real supplied geometry (dataset1 KML). Colour is the solver's service % for the whole model zone cluster, not a ward measurement. "
-                    "Assumption: CMWSSB areas I–XV follow GCC zone numbers 1–15 (North 1–5, Central 6–10, South 11–15). Peri-urban and industrial zones have no ward points in the file."
+                    "Assumption: CMWSSB areas I–XV follow GCC zone numbers 1–15 (North 1–5, Central 6–10, South 11–15). "
+                    + _crosswalk_note()
+                    + " Dotted outlines: GCC zones (DataMeet, CC BY-SA 2.5 IN). Stars: reservoirs and treatment works located in OpenStreetMap (ODbL); unmatched facilities are not drawn. "
+                    "Peri-urban and industrial zones have no ward points in the file."
                 )
         else:
             st.plotly_chart(_solved_figure("sankey", _scenario_args(), (highlight,)), width="stretch", key="spatial_sankey",
@@ -1503,7 +1542,19 @@ def main() -> None:
             "Data provenance & methodology",
             "Where every number comes from, the units used, the optimisation model, and what this prototype cannot tell you.",
         )
-        t_src, t_units, t_model, t_limits = st.tabs(["Sources", "Units & data status", "Model & equations", "Assumptions & limits"])
+        t_src, t_pub, t_units, t_model, t_limits = st.tabs(["Sources", "Public datasets", "Units & data status", "Model & equations", "Assumptions & limits"])
+        with t_pub:
+            pub = _public_data()
+            st.markdown("**Datasets fetched by `scripts/fetch_public_datasets.py`** · stored in `data/raw` (unchanged) and `data/processed`; the app reads the saved snapshot and needs no internet.")
+            st.dataframe(pd.DataFrame([{
+                "Dataset": d["name"], "Publisher": d["publisher"], "Licence / reuse terms": d["license"], "Status": d["data_status"],
+                "Dates": d.get("observation_dates", "—"), "Files": d.get("file_count", 0),
+            } for d in pub["manifest"].get("datasets", [])]), width="stretch", hide_index=True)
+            st.markdown("**Can HydraQ run a calibrated hydraulic simulation?** No. What a hydraulic model needs, and what is available:")
+            st.dataframe(pd.DataFrame(pdp.HYDRAULIC_INPUTS, columns=["Input", "Availability", "Detail"]), width="stretch", hide_index=True)
+            st.caption("So the Spatial network animation stays an allocation-flow visualisation: no pressure, velocity or travel time is calculated. "
+                       "Could not be fetched: data.opencity.in (Cloudflare browser challenge to scripted requests); overpass-api.de (refused this network), "
+                       "so OSM came through the OpenStreetMap query-features service. Full register: docs/DATASETS.md.")
         with t_src:
             src_rows = [
                 [

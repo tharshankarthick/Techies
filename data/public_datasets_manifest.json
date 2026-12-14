@@ -1,0 +1,196 @@
+{
+ "generated": "2026-12-14",
+ "datasets": [
+  {
+   "name": "CMWSSB daily lake storage (sampled dates + overlap checks)",
+   "files": "data/raw/cmwssb_lake_level/*.json",
+   "processed": "data/processed/cmwssb_lake_levels_observed.csv",
+   "source_url": "https://cmwssb.tn.gov.in/lake-level?date=DD-MM-YYYY",
+   "publisher": "Chennai Metropolitan Water Supply and Sewerage Board (official)",
+   "license": "No reuse licence stated on the site (Terms of Use page covers privacy only). Factual figures stored with attribution; raw HTML not redistributed, only the published table cells and the page hash.",
+   "coverage": "6 CMWSSB reservoirs + total",
+   "units": "ft, MCFT, %, cusecs, mm",
+   "crs": "n/a",
+   "data_status": "observed",
+   "transform": "table cells kept verbatim in raw JSON; '-' -> missing; numbers parsed; PUZHAL mapped to REDHILLS, as in dataset1",
+   "files_detail": [
+    {
+     "path": "data/raw/cmwssb_lake_level/2020-11-01.json",
+     "bytes": 1449,
+     "sha256": "b86825d395a37efb6f910e36a7ca910162d9b366a9990f17cd4dd3ec0eec16ba"
+    },
+    {
+     "path": "data/raw/cmwssb_lake_level/2020-11-05.json",
+     "bytes": 1452,
+     "sha256": "59608f3db99c54fd0fe65d422ffea842bf72dae69b8eb82333f4c71562aa7328"
+    },
+    {
+     "path": "data/raw/cmwssb_lake_level/2020-11-12.json",
+     "bytes": 1451,
+     "sha256": "efac9051c30956bf6f9d6ba1069b51c07b2473fc586141f35bda7638ac2639d7"
+    },
+    {
+     "path": "data/raw/cmwssb_lake_level/2020-11-15.json",
+     "bytes": 1459,
+     "sha256": "605828710ccd608b15c5ecd569c67665db04c01dd77bb2a7a9c1d1d5cf66de2a"
+    },
+    {
+     "path": "data/raw/cmwssb_lake_level/2020-11-19.json",
+     "bytes": 1454,
+     "sha256": "5609b3b4b379fe6081c10909e7cadce89f5765e5f563dadbe1643aed5b925de5"
+    },
+    {
+     "path": "data/raw/cmwssb_lake_level/2020-11-26.json",
+     "bytes": 1488,
+     "sha256": "a4b84f65635875d7090b6db66cdb224f930b5db2e70a60fcd067682b21fa11ed"
+    },
+    {
+     "path": "data/raw/cmwssb_lake_level/2020-12-01.json",
+     "bytes": 1477,
+     "sha256": "5265f276481502c477868eb41cdfe08783ced33c4d983ec77268286ed85f7f24"
+    },
+    {
+     "path": "data/raw/cmwssb_lake_level/2020-12-03.json",
+     "bytes": 1488,
+     "sha256": "dd7d8ca61b157c88c664a1d367b73ce3b95a7be9cbe862debce7144d2fc31124"
+    },
+    {
+     "path": "data/raw/cmwssb_lake_level/2020-12-10.json",
+     "bytes": 1480,
+     "sha256": "d507f844b92cbc788ff5a114bbd10b0deb7f28dfa3366a491ad4af6d15a65078"
+    },
+    {
+     "path": "data/raw/cmwssb_lake_level/2020-12-17.json",
+     "bytes": 1483,
+     "sha256": "8506902ea4694aa2c6b80f381fa629df6b59984d2eb43d7ac9af07e5cb69c369"
+    },
+    {
+     "path": "data/raw/cmwssb_lake_level/2020-12-24.json",
+     "bytes": 1479,
+     "sha256": "516ca2acbbc1d986c2dfd7d30130ea7b3982c83d1b147825f062200a9c5a8bd1"
+    },
+    {
+     "path": "data/raw/cmwssb_lake_level/2020-12-31.json",
+     "bytes": 1477,
+     "sha256": "9555f15cd6baf04757c7c7067d33183d9b11e1d0950f1bc637c4c40faf41e587"
+    }
+   ],
+   "file_count": 160,
+   "observation_dates": "2020-11-01 to 2026-12-14 (159 dates)"
+  },
+  {
+   "name": "GCC zones and wards (Transparent Chennai via DataMeet)",
+   "files": "data/raw/datameet_chennai/*.geojson",
+   "processed": "data/processed/depot_gcc_zone_crosswalk.csv",
+   "source_url": "https://github.com/datameet/Municipal_Spatial_Data/tree/master/Chennai",
+   "publisher": "DataMeet community (data from Transparent Chennai)",
+   "license": "CC BY-SA 2.5 India (stated in Chennai/Readme.md)",
+   "coverage": "Greater Chennai Corporation, 15 zones / 200 wards (2011 delimitation, pre-2022 ward redraw)",
+   "units": "degrees",
+   "crs": "WGS84 (urn:ogc:def:crs:OGC:1.3:CRS84)",
+   "data_status": "boundary reference (secondary source)",
+   "transform": "point-in-polygon of dataset1 depot centroids in zone polygons; derived crosswalk shared under CC BY-SA 2.5 IN",
+   "files_detail": [
+    {
+     "path": "data/raw/datameet_chennai/Wards.geojson",
+     "bytes": 608157,
+     "sha256": "2dff80b6f514e644b9a428696909216e9d22aedd07c8ebab33192ec9e3cb1ab2"
+    },
+    {
+     "path": "data/raw/datameet_chennai/Zones.geojson",
+     "bytes": 201186,
+     "sha256": "21a57ebf3660513aaedfb9735e123c5ac43199e5475e1ea7d5b626711e80aa72"
+    },
+    {
+     "path": "data/processed/depot_gcc_zone_crosswalk.csv",
+     "bytes": 27140,
+     "sha256": "90287924d8a387914a69e4a30fb097abcd35ed8ec764533887072f66829d4434"
+    }
+   ],
+   "file_count": 3
+  },
+  {
+   "name": "OpenStreetMap water features (reservoirs, water works, pumping stations)",
+   "files": "data/raw/osm/overpass_water_features.json",
+   "processed": "data/processed/facility_locations.csv",
+   "source_url": "https://www.openstreetmap.org (Overpass query in hydraq/data_pipeline/public_data.py)",
+   "publisher": "OpenStreetMap contributors",
+   "license": "ODbL 1.0 (\u00a9 OpenStreetMap contributors)",
+   "coverage": "Chennai region bbox; reservoirs to Veeranam latitude",
+   "units": "degrees",
+   "crs": "WGS84",
+   "data_status": "volunteered geographic information (secondary)",
+   "transform": "explicit name+type crosswalk to HydraQ facilities; unmatched records left empty",
+   "files_detail": [
+    {
+     "path": "data/raw/osm/overpass_water_features.json",
+     "bytes": 3788,
+     "sha256": "a58b80564367cf7aed296da8e2f3969353cc0743875ea7cfd0657479a37efb10"
+    },
+    {
+     "path": "data/processed/facility_locations.csv",
+     "bytes": 1447,
+     "sha256": "1c9635ce2809f7741dd6194cdbb99ba8249b4886e499490b7f1ab24c89a80d6c"
+    }
+   ],
+   "file_count": 2
+  },
+  {
+   "name": "Ground elevation at KML segment ends and depot centroids",
+   "files": "data/raw/open_meteo_elevation/elevation_points.csv",
+   "processed": "data/processed/kml_transmission_segments.csv",
+   "source_url": "https://api.open-meteo.com/v1/elevation",
+   "publisher": "Open-Meteo (Copernicus DEM GLO-90, \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA)",
+   "license": "Open-Meteo data CC BY 4.0; Copernicus DEM free licence with attribution",
+   "coverage": "points only",
+   "units": "metres above sea level (EGM2008 geoid)",
+   "crs": "WGS84",
+   "data_status": "modelled terrain (90 m DEM), not surveyed pipe invert levels",
+   "transform": "coordinates rounded to 0.001 deg (~110 m, close to the 90 m DEM cell); joined to segment ends by rounded coordinate",
+   "files_detail": [
+    {
+     "path": "data/raw/open_meteo_elevation/elevation_points.csv",
+     "bytes": 96844,
+     "sha256": "cdbd71114b2e0110a20d1333a66ea1de9a1e12fb6426f47a860159abc0f7df1e"
+    },
+    {
+     "path": "data/processed/kml_transmission_segments.csv",
+     "bytes": 1139172,
+     "sha256": "feb938b488889163f1b4d84c7ca9cd4b64136a0267af1047714f8bda785d4892"
+    }
+   ],
+   "file_count": 2
+  },
+  {
+   "name": "Chennai water transmission lines (existing, re-profiled)",
+   "files": "dataset1/chennaiwatertransmissionline.kml",
+   "processed": "data/processed/kml_transmission_segments.csv, data/processed/kml_topology_summary.json",
+   "source_url": "Supplied with the project (OpenCity / CMWSSB KML); data.opencity.in returned a Cloudflare challenge to scripted requests, so the licence could not be re-checked",
+   "publisher": "CMWSSB via OpenCity (as supplied)",
+   "license": "as supplied with the project; not re-verified",
+   "coverage": "CMWSSB transmission mains",
+   "units": "length m; size and material are numeric codes with no code table",
+   "crs": "WGS84",
+   "data_status": "observed geometry",
+   "transform": "one row per placemark; topology from published node IDs only",
+   "files_detail": [
+    {
+     "path": "dataset1/chennaiwatertransmissionline.kml",
+     "bytes": 10978125,
+     "sha256": "a8c376baaca4e3b89a27aa063d5dcecf00e11f57ec3a9ae8a8942e56b824a56a"
+    },
+    {
+     "path": "data/processed/kml_transmission_segments.csv",
+     "bytes": 1139172,
+     "sha256": "feb938b488889163f1b4d84c7ca9cd4b64136a0267af1047714f8bda785d4892"
+    },
+    {
+     "path": "data/processed/kml_topology_summary.json",
+     "bytes": 253,
+     "sha256": "0e902a1972f9aa1760dfd024e51eaa1c1307beb2176c494434defec6ce34d3e9"
+    }
+   ],
+   "file_count": 3
+  }
+ ]
+}

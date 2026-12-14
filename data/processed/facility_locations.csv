@@ -1,0 +1,13 @@
+hydraq_id,hydraq_name,osm_ref,osm_name,lat,lon,match_basis,confidence,location_source
+RES_POONDI,Poondi,way/164799202,Poondi Lake,13.1823088,79.8566821,name + water=reservoir (alt_name Sathyamoorthy Sagar),high,OpenStreetMap (ODbL)
+RES_CHOLA,Cholavaram,way/25394523,Sholavaram Lake,13.2237988,80.1405057,alternate spelling Sholavaram/Cholavaram + water=reservoir,high,OpenStreetMap (ODbL)
+RES_REDHILLS,Puzhal / Red Hills,way/25394157,Puzhal Lake,13.1649637,80.1631528,name + water=reservoir,high,OpenStreetMap (ODbL)
+RES_CHEM,Chembarambakkam,way/25453624,Chembarambakkam Lake,13.0079247,80.0507832,name + water=reservoir,high,OpenStreetMap (ODbL)
+RES_KANNAN,Kannankottai-Thervoy Kandigai,,,,,no named reservoir feature in the OSM snapshot,unmatched,
+RES_VEER,Veeranam,,,,,no named reservoir feature in the OSM snapshot,unmatched,
+WTP_KILPAUK,Kilpauk WTP,way/30973300,Kilpauk Water Works,13.090247,80.2340759,name + man_made=water_works,high,OpenStreetMap (ODbL)
+WTP_REDHILLS,Red Hills (Puzhal) WTP,,,,,not tagged as water works in OSM,unmatched,
+WTP_CHEM,Chembarambakkam WTP,,,,,not tagged as water works in OSM,unmatched,
+WTP_VADAKUTHU,Vadakuthu WTP (Veeranam),,,,,outside the queried area / not tagged,unmatched,
+WTP_SURAPATTU,Surapattu WTP,,,,,"OSM 'Metrowater Plant Surapet' is tagged wastewater_plant; type conflict, left unmatched",unmatched,
+DESAL_COMBINED,Minjur & Nemmeli Desalination Plants,,,,,not tagged in OSM,unmatched,

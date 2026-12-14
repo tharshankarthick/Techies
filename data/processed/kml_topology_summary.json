@@ -1,0 +1,8 @@
+{
+ "segments": 5700,
+ "segments_with_both_node_ids": 5487,
+ "nodes": 5627,
+ "connected_components": 291,
+ "largest_component_nodes": 575,
+ "basis": "union of published from_id_tapping_point -> to_id_inclusion_point pairs; no proximity snapping"
+}
