@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import hashlib
 import re
 import time
@@ -34,6 +35,7 @@ from hydraq.models.scenario_engine import SCENARIO_DEFINITIONS, build_hydraq_pro
 from hydraq.models.water_network import QUALITY_COMPATIBILITY_MATRIX, SECTOR_LABELS, ScopeMode
 from hydraq.quantum.benchmark import BenchmarkCancelled, run_dispatch_benchmark
 from hydraq.quantum.maxcut_demo import EDGES as MAXCUT_EDGES, NODES as MAXCUT_NODES, run_maxcut_qaoa
+from hydraq.flow_animation import build_flow_scene
 from hydraq.simulation import DRIVERS, SimulationConfig, config_dict, diff_snapshots, run_simulation, snapshot_from_result, trajectory_frame
 from hydraq.ui_charts import (
     AREA_TO_MODEL_ZONE,
@@ -231,6 +233,24 @@ def _solved_figure(name: str, args: tuple, extra: tuple = ()):
     if name == "sector":
         return plot_sector_allocation_bars(sector_breakdown_df(problem, cp))
     return {"network": plot_3d_network, "sankey": plot_flow_sankey, "matrix": plot_flow_matrix_3d}[name](problem, cp, *extra)
+
+
+FLOW_TEMPLATE = Path(__file__).resolve().parent / "hydraq" / "assets" / "flow3d.html"
+BASELINE_ARGS_TAIL = (100, 1.0, 1.0, 1.0, False, False, "fairness_aware", False, 42)
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
+def _flow_animation_html(args: tuple) -> str:
+    """Self-contained page for the client-side flow animation, built once per solver-input set.
+    Playback runs in the browser; Python and CP-SAT are not called per frame."""
+    problem, cp, _, _ = _solve_cached(*args)
+    base_args = ("baseline_reported", args[1], *BASELINE_ARGS_TAIL)
+    baseline = None if args == base_args else _solve_cached(*base_args)[1]
+    data_dir = Path(__file__).resolve().parent / "data" / "hydraq"
+    context = {"reservoirs": pd.read_csv(data_dir / "reservoirs.csv"), "treatment": pd.read_csv(data_dir / "treatment_facilities.csv")}
+    scene = build_flow_scene(problem, cp, baseline_result=baseline if baseline is not None and baseline.is_feasible else None, context=context)
+    payload = json.dumps(scene).replace("</", "<\\/")  # keep the JSON from closing the <script> tag
+    return FLOW_TEMPLATE.read_text(encoding="utf-8").replace("/*__SCENE__*/null", payload)
 _COMPUTE_METRICS = {"solve_calls": 0, "solve_seconds": 0.0}
 
 SCOPE_LABELS = {"A": "Scope A · GCC city core", "B": "Scope B · metro + SIPCOT industry"}
@@ -878,8 +898,27 @@ def main() -> None:
             f2.metric("Capacity", f"{link.capacity_mld:,.1f} MLD")
             f3.metric("Utilisation", f"{100 * flow / link.capacity_mld if link.capacity_mld else 0:.0f}%")
             f4.metric("Data basis", link.data_status.title())
-        spatial_view = _view_choice("Network view", ["Network · 3D", "Real geography · KML", "Flow diagram · 2D"], "hq_view_spatial")
-        if spatial_view.startswith("Network"):
+        spatial_view = _view_choice("Network view", ["Flow animation · 3D", "Network · 3D", "Real geography · KML", "Flow diagram · 2D"], "hq_view_spatial")
+        if spatial_view.startswith("Flow animation"):
+            sc1, sc2 = st.columns(2)
+            sc1.selectbox("Scenario", list(SCENARIO_DEFINITIONS.keys()), key="hq_scenario", format_func=lambda k: SCENARIO_DEFINITIONS[k]["name"],
+                          help="Re-solves with CP-SAT (cached per input set). Supply and demand sliders are in Scenario studio.")
+            sc2.selectbox("Geographic scope", ["A", "B"], key="hq_scope", format_func=SCOPE_LABELS.get)
+            if not (cp_res.is_feasible and cp_res.fairness is not None):
+                st.error(
+                    f"**Infeasible · nothing to animate.** CP-SAT status {cp_res.status}: no allocation meets every hard floor with this supply. "
+                    "Untick 'Require every critical minimum', add supply, or reset the scenario in Scenario studio.",
+                    icon=":material/block:",
+                )
+            else:
+                st.iframe(_flow_animation_html(_scenario_args()), height="content",
+                          alt="Illustrative 3D animation of solved source-to-zone allocation flows, with exact solver values on hover")
+                st.caption(
+                    "Real model data: allocated MLD per route, capacity, utilisation, quality class, zone and sector service, shortage (CP-SAT output and model inputs). "
+                    "Illustrative only: particle motion, speed, jitter and arc height. Routes are schematic model corridors; the real KML pipes are in **Real geography · KML** "
+                    "and carry no animated flow because no verified link-to-pipe mapping exists. Changing the scenario or scope above (or the sliders in Scenario studio) re-solves once and restarts the animation; playback itself never re-solves."
+                )
+        elif spatial_view.startswith("Network"):
             st.plotly_chart(_solved_figure("network", _scenario_args(), (highlight,)), width="stretch", config={"displayModeBar": True}, key="spatial_3d",
                             alt="Interactive schematic 3D water network with active source flows and zone service levels")
             _view_hint("3d")

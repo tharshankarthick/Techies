@@ -162,11 +162,12 @@ def test_every_alternate_view_renders() -> None:
         "Water situation": ("hq_view_water", "All reservoirs · 3D"),
         "Allocation model": ("hq_view_alloc", "Source × zone × flow · 3D"),
         "Spatial network": ("hq_view_spatial", "Real geography · KML"),
+        "Spatial network ": ("hq_view_spatial", "Network · 3D"),
         "Policy comparison": ("hq_view_policy", "Sector × policy × service · 3D"),
         "ML & GIS atlas": ("hq_view_gis", "Wards · 3D"),
     }
     for page, (key, option) in views.items():
-        _go(at, page)
+        _go(at, page.strip())
         at.session_state[key] = option
         at.run()
         assert not at.exception, (page, at.exception)
@@ -215,3 +216,18 @@ def test_benchmark_runs_in_worker_process_with_progress() -> None:
     assert result["exact"]["true_objective"] == result["cpsat"]["true_objective"]
     assert len(result["qaoa_runs"]) == 2
     assert labels[0] == "Enumerating all QUBO states" and labels[-1] == "Benchmark complete"
+
+
+def test_flow_animation_embeds_solved_scene_and_handles_infeasible() -> None:
+    at = _app()
+    _go(at, "Spatial network")
+    assert at.session_state["hq_view_spatial"] == "Flow animation · 3D"
+    frames = at.get("iframe")
+    assert frames and "ILLUSTRATIVE FLOW ANIMATION" in str(frames[0].proto)
+    assert "/*__SCENE__*/null" not in str(frames[0].proto)
+    at.session_state["hq_res_scale"] = 0.2
+    at.session_state["hq_desal_scale"] = 0.0
+    at.session_state["hq_hard_crit"] = True
+    at.run()
+    assert not at.exception
+    assert any("Infeasible" in e.value for e in at.error)
